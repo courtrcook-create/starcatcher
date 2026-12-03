@@ -27,6 +27,8 @@ export interface Search {
   calibration: Calibration;
   /** Profiles per slate. Three is the default: enough to calibrate, few enough to actually read. */
   slateSize: number;
+  /** Set to false in the role file to keep this role out of rating sharing, even when sharing is on. */
+  share?: boolean;
   createdAt: string;
 }
 
@@ -47,8 +49,17 @@ export interface Candidate {
   /** Starcatcher's own honest read, 1 to 5. Used to order the pool, never shown as a grade. */
   fitScore: number;
   links: Record<string, string>;
+  /**
+   * How the profile link was found. Only "open_web" profiles are ever eligible for sharing:
+   * people who came from a data tool or an import stay out, so no vendor's data is ever passed on.
+   */
+  foundVia?: "open_web" | "data_tool" | "import";
   createdAt: string;
 }
+
+/** What happened after a yes. The most valuable signal a hiring dataset can have. */
+export type Outcome = "reached_out" | "replied" | "interviewed" | "offer" | "hired" | "not_interested" | "not_a_fit";
+export const OUTCOMES: Outcome[] = ["reached_out", "replied", "interviewed", "offer", "hired", "not_interested", "not_a_fit"];
 
 export interface SlateItem {
   candidateId: string;
@@ -57,6 +68,8 @@ export interface SlateItem {
   /** Why. This is the half that actually teaches. */
   feedback: string | null;
   ratedAt: string | null;
+  outcome?: Outcome | null;
+  outcomeAt?: string | null;
 }
 
 export interface Slate {

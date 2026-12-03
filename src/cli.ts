@@ -14,6 +14,9 @@
  *   connections          Which data tools and delivery channels are switched on.
  *   remind               Post a Slack reminder for any slate left unrated for a day or more.
  *   slack-test           Send a test message to your Slack webhook.
+ *   share <on|off|status|preview|send|delete>
+ *                        Opt in to sharing anonymized ratings with Arra (and get 5 profiles a day).
+ *                        \`preview\` shows exactly what would be sent. See DATA.md.
  *   brief <search>       Print the exact brief Starcatcher will read next.
  *   serve                Start the portal at http://localhost:4747
  *
@@ -30,6 +33,26 @@ import { PROVIDERS } from "./providers/index.ts";
 import { readCsvFile } from "./providers/importCsv.ts";
 import { slackReady, postToSlack, slateMessage, reminderMessage } from "./slack.ts";
 import { normUrl } from "./guardrails.ts";
+import { createInterface } from "node:readline";
+
+/** Ask questions in order. Works when a person types and when answers are piped in. */
+function prompter() {
+  const rl = createInterface({ input: process.stdin, terminal: false });
+  const lines = rl[Symbol.asyncIterator]();
+  return {
+    async ask(q: string): Promise<string> {
+      process.stdout.write(q);
+      const next = await lines.next();
+      const answer = next.done ? "" : String(next.value);
+      if (!process.stdin.isTTY) process.stdout.write(`${answer}\n`);
+      return answer;
+    },
+    close: () => rl.close(),
+  };
+}
+import { CONSENT_TEXT, CONSENT_VERSION, ATTESTATION, loadSharing, saveSharing, sharingActive, type RaterRole, type YearsBucket } from "./share/consent.ts";
+import { buildRecords } from "./share/records.ts";
+import { sendPending, requestDeletion, shareUrl } from "./share/client.ts";
 import type { Search } from "./types.ts";
 
 // Read .env if there is one. Keys stay on this machine.
@@ -45,6 +68,7 @@ function createSearch(file: string): Search {
   const search: Search = {
     id: newId(), title: String(raw.title), company: String(raw.company ?? ""), brief: String(raw.brief ?? ""),
     slateSize: Math.min(10, Math.max(1, Number(raw.slateSize) || 3)), createdAt: now(),
+    ...(raw.share === false ? { share: false } : {}),
     calibration: {
       locationAllow: c.locationAllow ?? [], avoidCompanies: c.avoidCompanies ?? [], mustHaves: c.mustHaves ?? [],
       niceToHaves: c.niceToHaves ?? [], targetCompanies: c.targetCompanies ?? [], seniority: c.seniority,
@@ -113,7 +137,72 @@ async function main() {
           catch (e: any) { console.log(`  ! Slack: ${e.message}`); }
         }
       }
+      if (sharingActive() && shareUrl()) {
+        try { const r = await sendPending(); if (r.sent) console.log(`  ✦ shared ${r.sent} anonymized rating${r.sent === 1 ? "" : "s"} with Arra`); }
+        catch (e: any) { console.log(`  ! Sharing: ${e.message}`); }
+      }
       return;
+    }
+    case "share": {
+      const sharing = loadSharing();
+      const sub = arg ?? "status";
+      if (sub === "status") {
+        console.log(sharingActive(sharing)
+          ? `✦ Sharing is on (terms ${sharing.consentVersion}, since ${sharing.consentedAt?.slice(0, 10)}). ${Object.keys(sharing.sent).length} ratings sent so far.`
+          : sharing.enabled ? "· Sharing was on under older terms. Run `starcatcher share on` to review the new ones. Nothing is sent until you do."
+          : "· Sharing is off. Run `starcatcher share on` to read what it involves.");
+        return;
+      }
+      if (sub === "on") {
+        console.log(`\n${CONSENT_TEXT}\n`);
+        const rl = prompter();
+        try {
+          const ok = (await rl.ask("Turn on sharing? Type yes to agree: ")).trim().toLowerCase();
+          if (ok !== "yes") { console.log("· Sharing stays off."); return; }
+          const auth = (await rl.ask(`${ATTESTATION} (yes/no): `)).trim().toLowerCase();
+          if (auth !== "yes") { console.log("· Sharing stays off. That's fine: Starcatcher works the same."); return; }
+          const roles: RaterRole[] = ["hiring_manager", "recruiter", "founder", "other"];
+          const r = (await rl.ask("Your role? 1 hiring manager, 2 recruiter, 3 founder, 4 other: ")).trim();
+          const years: YearsBucket[] = ["0-2", "3-5", "6-10", "10+"];
+          const y = (await rl.ask("Years in hiring? 1 (0-2), 2 (3-5), 3 (6-10), 4 (10+): ")).trim();
+          sharing.enabled = true; sharing.consentVersion = CONSENT_VERSION; sharing.consentedAt = new Date().toISOString();
+          sharing.rater = { role: roles[Number(r) - 1] ?? "other", years: years[Number(y) - 1] ?? "3-5" };
+          saveSharing(sharing);
+          console.log("\n✦ Sharing is on. Only ratings you make from now on are included, and only after de-identification.");
+          console.log("  See exactly what would be sent any time: starcatcher share preview");
+          if (!shareUrl()) console.log("  (Arra's collection endpoint isn't open yet. Ratings are prepared locally and sent once it is.)");
+        } finally { rl.close(); }
+        return;
+      }
+      if (sub === "off") { sharing.enabled = false; saveSharing(sharing); console.log("· Sharing is off. Nothing more will be sent. To remove what was already sent: starcatcher share delete"); return; }
+      if (sub === "preview") {
+        const { records, skipped } = buildRecords(load(), sharing.consentedAt ? sharing : { ...sharing, consentedAt: "1970-01-01T00:00:00Z", consentVersion: CONSENT_VERSION, rater: sharing.rater ?? { role: "other", years: "3-5" } });
+        console.log(JSON.stringify(records, null, 2));
+        console.log(`\n${records.length} record${records.length === 1 ? "" : "s"} would be shared${records.some((r) => r.needs_review) ? ` (${records.filter((r) => r.needs_review).length} held for a human check before they could be used)` : ""}.`);
+        const reasons = new Map<string, number>();
+        for (const k of skipped) reasons.set(k.reason, (reasons.get(k.reason) ?? 0) + 1);
+        for (const [why, n] of reasons) console.log(`  ${n} kept on this machine: ${why}`);
+        if (!sharing.consentedAt) console.log("  (Preview only. Sharing is off, so nothing will be sent.)");
+        return;
+      }
+      if (sub === "send") {
+        if (!sharingActive(sharing)) throw new Error("Sharing is off. Nothing was sent.");
+        const r = await sendPending();
+        console.log(`✦ Sent ${r.sent}${r.held ? ` (${r.held} held for review)` : ""}. ${r.skipped} kept on this machine.`);
+        return;
+      }
+      if (sub === "delete") {
+        const rl = prompter();
+        try {
+          const ok = (await rl.ask("Delete every rating this install has shared with Arra? This can't be undone. Type delete to confirm: ")).trim().toLowerCase();
+          if (ok !== "delete") { console.log("· Nothing deleted."); return; }
+        } finally { rl.close(); }
+        await requestDeletion();
+        sharing.enabled = false; saveSharing(sharing);
+        console.log("✦ Deletion requested and sharing turned off. Arra removes your records from its store and from any future dataset release.");
+        return;
+      }
+      throw new Error("Usage: starcatcher share <on|off|status|preview|send|delete>");
     }
     case "remind": {
       if (!slackReady()) throw new Error("Set SLACK_WEBHOOK_URL in .env first.");
@@ -155,6 +244,8 @@ async function main() {
       console.log(`  · csv  Juicebox and other exports: starcatcher import <search> <file.csv>`);
       console.log("Delivery:");
       console.log(`  ${slackReady() ? "✦ on " : "· off"}  Slack        ${slackReady() ? "new slates post to your webhook" : "add SLACK_WEBHOOK_URL to .env"}`);
+      console.log("Sharing:");
+      console.log(`  ${sharingActive() ? "✦ on " : "· off"}  Arra         ${sharingActive() ? "anonymized ratings, 5 profiles a day" : "starcatcher share on"}`);
       return;
     }
     case "status": {

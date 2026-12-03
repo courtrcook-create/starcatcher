@@ -22,7 +22,9 @@
  *    slate is held, and the caller is told Starcatcher needs to find more.
  */
 import { load, save, newId, todayUtc, now } from "./store.ts";
-import type { Candidate, Db, Rating, Search, Slate } from "./types.ts";
+import { effectiveSlateSize } from "./share/consent.ts";
+import type { Candidate, Db, Outcome, Rating, Search, Slate } from "./types.ts";
+import { OUTCOMES } from "./types.ts";
 
 export interface SlateState {
   slate: Slate | null;
@@ -83,8 +85,9 @@ export function releaseSlate(searchId: string, opts: { ignoreDay?: boolean } = {
   if (st.slate && !st.complete) return { status: "waiting_on_ratings", unrated: st.unrated };
   if (st.releasedToday && !opts.ignoreDay) return { status: "already_released_today" };
 
-  const picks = nextCandidates(db, searchId, search.slateSize);
-  if (picks.length < search.slateSize) return { status: "needs_more_profiles", have: picks.length, need: search.slateSize };
+  const size = effectiveSlateSize(search.slateSize);
+  const picks = nextCandidates(db, searchId, size);
+  if (picks.length < size) return { status: "needs_more_profiles", have: picks.length, need: size };
 
   const slate: Slate = {
     id: newId(),
@@ -114,18 +117,30 @@ export function rate(slateId: string, candidateId: string, rating: Rating | null
   return slate;
 }
 
+/** Record what happened after a yes. Any slate, not just the current one: outcomes arrive weeks later. */
+export function setOutcome(slateId: string, candidateId: string, outcome: Outcome | null): void {
+  if (outcome !== null && !OUTCOMES.includes(outcome)) throw new Error(`Outcome must be one of: ${OUTCOMES.join(", ")}`);
+  const db = load();
+  const item = db.slates.find((s) => s.id === slateId)?.items.find((i) => i.candidateId === candidateId);
+  if (!item) throw new Error("That person is not on that slate.");
+  if (item.rating !== "yes") throw new Error("Outcomes are tracked for yeses only.");
+  item.outcome = outcome;
+  item.outcomeAt = outcome ? now() : null;
+  save(db);
+}
+
 /**
  * Everyone the hiring manager said yes to. A yes means a human reaches out, within a day.
  * Starcatcher never contacts anyone itself: a hiring manager's yes is a signal to a recruiter, not
  * permission for a bot.
  */
-export function yeses(db: Db, searchId: string): { candidate: Candidate; feedback: string | null; ratedAt: string | null }[] {
+export function yeses(db: Db, searchId: string): { candidate: Candidate; feedback: string | null; ratedAt: string | null; slateId: string; outcome: Outcome | null }[] {
   const byId = new Map(db.candidates.map((c) => [c.id, c]));
   return db.slates
     .filter((s) => s.searchId === searchId)
-    .flatMap((s) => s.items)
-    .filter((i) => i.rating === "yes" && byId.has(i.candidateId))
-    .map((i) => ({ candidate: byId.get(i.candidateId)!, feedback: i.feedback, ratedAt: i.ratedAt }));
+    .flatMap((s) => s.items.map((i) => ({ i, slateId: s.id })))
+    .filter(({ i }) => i.rating === "yes" && byId.has(i.candidateId))
+    .map(({ i, slateId }) => ({ candidate: byId.get(i.candidateId)!, feedback: i.feedback, ratedAt: i.ratedAt, slateId, outcome: i.outcome ?? null }));
 }
 
 export function findSearch(db: Db, idOrPrefix: string): Search {

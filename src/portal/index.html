@@ -61,7 +61,10 @@
   section.yeses { margin-top: 40px; }
   section.yeses h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
   section.yeses .row { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  section.yeses .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
   section.yeses .row span { color: var(--muted); }
+  section.yeses select { font: inherit; font-size: 14px; min-height: 36px; color: var(--paper); background: rgba(13,10,31,.65); border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; }
+  .sharing { font-size: 13px; color: var(--muted); margin: -10px 0 18px; }
   footer { margin-top: 56px; color: var(--muted); font-size: 13px; text-align: center; }
   :focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -133,11 +136,16 @@ function render() {
   view.innerHTML = `
     <h1>${esc(s.title)}</h1>
     <p class="sub">${esc(s.company)} · Slate ${s.slate.slateNo} · ${rated} of ${total} rated</p>
+    ${s.sharing ? `<p class="sharing">✦ Sharing anonymized ratings with Arra. Thank you, that's why you get ${total} a day.</p>` : ""}
     <div class="progress">${s.slate.items.map((i) => `<i class="${i.rating ? "on" : ""}"></i>`).join("")}</div>
     ${s.complete ? `<div class="done"><img src="/assets/poses/starcatcher-09-delighted.png" alt="" /><div><strong>Slate ${s.slate.slateNo} is rated. Thank you.</strong><p>Starcatcher is reading what you said tonight. Your next ${s.slateSize} arrive tomorrow.</p></div></div>` : ""}
     <div class="deck">${s.slate.items.map((i) => card(i, s.slate.id)).join("")}</div>
     ${s.yeses.length ? `<section class="yeses"><h2>Your yeses</h2><p class="sub">A recruiter reaches out to each of these within a day.</p>
-      ${s.yeses.map((y) => `<div class="row">${esc(y.name)} <span>${esc([y.headline, y.company].filter(Boolean).join(" at "))}${y.feedback ? ` · "${esc(y.feedback)}"` : ""}</span></div>`).join("")}</section>` : ""}`;
+      ${s.yeses.map((y) => `<div class="row"><div>${esc(y.name)} <span>${esc([y.headline, y.company].filter(Boolean).join(" at "))}${y.feedback ? ` · "${esc(y.feedback)}"` : ""}</span></div>
+        <select aria-label="What happened with ${esc(y.name)}" data-oslate="${esc(y.slateId)}" data-ocand="${esc(y.candidateId)}">
+          ${[["", "What happened?"], ["reached_out", "Reached out"], ["replied", "Replied"], ["interviewed", "Interviewed"], ["offer", "Offer"], ["hired", "Hired"], ["not_interested", "Not interested"], ["not_a_fit", "Not a fit after all"]]
+            .map(([v, l]) => `<option value="${v}" ${y.outcome === v || (!y.outcome && !v) ? "selected" : ""}>${l}</option>`).join("")}
+        </select></div>`).join("")}</section>` : ""}`;
 }
 
 document.addEventListener("click", (e) => {
@@ -149,6 +157,12 @@ document.addEventListener("click", (e) => {
     const same = t.getAttribute("aria-pressed") === "true";
     sendRating(t.dataset.slate, t.dataset.cand, same ? null : t.dataset.r, ta?.value ?? "");
   }
+});
+document.addEventListener("change", async (e) => {
+  const sel = e.target; if (!sel.dataset?.oslate) return;
+  const res = await fetch("/api/outcome", { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ slateId: sel.dataset.oslate, candidateId: sel.dataset.ocand, outcome: sel.value || null }) });
+  const body = await res.json(); if (!res.ok) return alert(body.error); refresh(body);
 });
 document.addEventListener("input", (e) => { if (e.target.dataset?.key) drafts[e.target.dataset.key] = e.target.value; });
 document.addEventListener("focusout", (e) => {

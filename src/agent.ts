@@ -79,9 +79,9 @@ const TOOLS: Anthropic.Messages.ToolUnion[] = [
 ];
 
 /** Pull every URL out of a web search result block, so save_candidates can check links against them. */
-function collectUrls(block: any, seen: Set<string>) {
+function collectUrls(block: any, seen: Set<string>, web: Set<string>) {
   if (block?.type !== "web_search_tool_result" || !Array.isArray(block.content)) return;
-  for (const r of block.content) if (r?.url) seen.add(normUrl(r.url));
+  for (const r of block.content) if (r?.url) { seen.add(normUrl(r.url)); web.add(normUrl(r.url)); }
 }
 
 async function peopleSearch(q: PeopleQuery, seenUrls: Set<string>): Promise<string> {
@@ -98,7 +98,7 @@ async function peopleSearch(q: PeopleQuery, seenUrls: Set<string>): Promise<stri
   return lines.length ? `${lines.length} results:\n${lines.join("\n")}\nVerify each on the open web before saving. Refer to these only as "public profiles".` : "No results. Try broader titles or fewer filters.";
 }
 
-function saveCandidates(search: Search, input: { candidates?: ProfileInput[] }, seenUrls: Set<string>): string {
+function saveCandidates(search: Search, input: { candidates?: ProfileInput[] }, seenUrls: Set<string>, webUrls: Set<string>, importUrls: Set<string>): string {
   const db = load();
   const existingUrls = new Set(db.candidates.filter((c) => c.searchId === search.id).map((c) => normUrl(c.profileUrl)));
   const saved: string[] = [], skipped: string[] = [];
@@ -110,7 +110,9 @@ function saveCandidates(search: Search, input: { candidates?: ProfileInput[] }, 
       location: p.location, profileUrl: p.profile_url.trim(), summary: p.summary.trim(),
       evidence: p.evidence.slice(0, 8).map((e) => ({ claim: String(e.claim), url: e.url && seenUrls.has(normUrl(e.url)) ? e.url : undefined })),
       concerns: p.concerns, fitScore: Math.min(5, Math.max(1, Math.round(Number(p.fit_score) || 1))),
-      links: cleanLinks(p.links), createdAt: now(),
+      links: cleanLinks(p.links),
+      foundVia: webUrls.has(normUrl(p.profile_url)) ? "open_web" : importUrls.has(normUrl(p.profile_url)) ? "import" : "data_tool",
+      createdAt: now(),
     });
     existingUrls.add(normUrl(p.profile_url));
     saved.push(p.full_name);
@@ -139,11 +141,13 @@ export async function source(search: Search, opts: { log?: (s: string) => void }
   const client = new Anthropic();
   const model = process.env.STARCATCHER_MODEL || "claude-sonnet-5-5";
   const seenUrls = new Set<string>();
+  const webUrls = new Set<string>();     // seen in an open-web search result
+  const importUrls = new Set<string>();  // brought in from a CSV export
   const db0 = load();
 
   // People imported from an export (e.g. Juicebox) count as seen: the user brought them.
   const leads = db0.leads.filter((l) => l.searchId === search.id && !db0.candidates.some((c) => c.searchId === search.id && normUrl(c.profileUrl) === normUrl(l.profileUrl)));
-  for (const l of leads) seenUrls.add(normUrl(l.profileUrl));
+  for (const l of leads) { seenUrls.add(normUrl(l.profileUrl)); importUrls.add(normUrl(l.profileUrl)); }
   const leadBlock = leads.length
     ? `\n\n## Imported leads to review first (${leads.length})\nThe hiring team brought these people in from their own tools. Check each against the must-haves, find real evidence on the open web, and save only the ones who hold up.\n${leads.slice(0, 60).map((l) => `- ${l.fullName} | ${[l.title, l.company].filter(Boolean).join(" at ")}${l.location ? ` | ${l.location}` : ""} | ${l.profileUrl}`).join("\n")}`
     : "";
@@ -162,10 +166,10 @@ export async function source(search: Search, opts: { log?: (s: string) => void }
 
     const results: Anthropic.Messages.ToolResultBlockParam[] = [];
     for (const block of res.content as any[]) {
-      collectUrls(block, seenUrls);
+      collectUrls(block, seenUrls, webUrls);
       if (block.type === "server_tool_use") log(`  ✦ searching: ${block.input?.query ?? ""}\n`);
       if (block.type === "tool_use") {
-        const out = block.name === "save_candidates" ? saveCandidates(search, block.input, seenUrls)
+        const out = block.name === "save_candidates" ? saveCandidates(search, block.input, seenUrls, webUrls, importUrls)
           : block.name === "save_lessons" ? saveLessons(search, block.input)
           : block.name === "people_search" ? await peopleSearch(block.input, seenUrls)
           : `Unknown tool ${block.name}`;

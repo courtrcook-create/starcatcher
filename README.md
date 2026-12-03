@@ -119,6 +119,7 @@ Then once a day, release and top up the pool. A cron line is plenty:
 | `connections` | Which data tools and Slack are switched on |
 | `remind` | Slack nudge for slates left unrated a day or more |
 | `slack-test` | Check your Slack webhook |
+| `share <on, off, status, preview, send, delete>` | Opt-in rating sharing. See [DATA.md](DATA.md) |
 | `brief <search>` | Prints the exact brief Starcatcher reads next |
 | `serve` | Starts the rating portal |
 
@@ -180,6 +181,21 @@ From then on, every `release` posts the new three. `remind` nudges once a slate 
 0 15 * * *  cd /path/to/starcatcher && npm run starcatcher -- remind
 ```
 
+## Share your ratings, get 5 a day
+
+Optional and off by default. Turn it on and Starcatcher sends Arra an anonymized copy of your ratings: the role's requirements, a de-identified version of each profile, your yes, maybe or no, and your reason. In return, roles on the default slate size get **5 profiles a day instead of 3**.
+
+```bash
+npm run starcatcher -- share on        # read exactly what's involved, then decide
+npm run starcatcher -- share preview   # see the exact records, before anything is sent
+npm run starcatcher -- share off       # stop any time
+npm run starcatcher -- share delete    # remove everything this install has sent
+```
+
+What never leaves your machine: names, profile links, photos, contact details, your company's name, your intake notes, pay, anyone found through a paid data tool or an import, and anyone based in Europe or the UK. De-identification runs on your computer before sending and again on arrival, and anything that might still name someone is held out until a human checks it. Arra commits publicly never to re-identify anyone, and binds every recipient to the same. The full terms are in [DATA.md](DATA.md).
+
+Recording what happened after a yes (reached out, interviewed, hired) in the portal makes your ratings far more useful, and it's how Starcatcher's calibration gets grounded in real outcomes.
+
 ## Guardrails that live in code
 
 A rule the model can talk itself out of is a suggestion. These are enforced in [`src/guardrails.ts`](src/guardrails.ts) before anything is saved:
@@ -209,13 +225,15 @@ src/
   guardrails.ts  everything checked before a profile is saved
   providers/     RocketReach, Apollo and CSV import. One file per tool
   slack.ts       the daily slate as a Slack message
+  share/         opt-in rating sharing: consent, de-identification, sending
+server/          Arra's side of sharing: a locked-down Supabase store (you don't need this)
   store.ts       one JSON file. Swap it for Postgres when you outgrow it
   server.ts      the portal API (localhost only, no auth: add your own)
   portal/        one HTML page, a starfield, and three cards
 test/            the gate and the guardrails, tested
 ```
 
-No framework, no database, no build step. About 1,400 lines you can read in an afternoon.
+No framework, no database, no build step. About 2,000 lines you can read in an afternoon.
 
 ```bash
 npm test          # the gate and guardrails

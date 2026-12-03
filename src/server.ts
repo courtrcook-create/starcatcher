@@ -9,8 +9,9 @@ import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, normalize } from "node:path";
 import { load } from "./store.ts";
-import { slateState, rate, yeses, latestSlate } from "./slates.ts";
-import type { Rating } from "./types.ts";
+import { slateState, rate, yeses, latestSlate, setOutcome } from "./slates.ts";
+import { sharingActive } from "./share/consent.ts";
+import type { Outcome, Rating } from "./types.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -33,7 +34,8 @@ function state() {
         }),
       },
       unrated: st.unrated, complete: st.complete,
-      yeses: yeses(db, s.id).map((y) => ({ name: y.candidate.fullName, headline: y.candidate.headline, company: y.candidate.currentCompany, feedback: y.feedback })),
+      yeses: yeses(db, s.id).map((y) => ({ slateId: y.slateId, candidateId: y.candidate.id, name: y.candidate.fullName, headline: y.candidate.headline, company: y.candidate.currentCompany, feedback: y.feedback, outcome: y.outcome })),
+      sharing: sharingActive(),
     };
   });
 }
@@ -52,6 +54,13 @@ export function serve(port = Number(process.env.PORT) || 4747) {
         const { slateId, candidateId, rating, feedback } = JSON.parse(body);
         if (rating !== null && !["yes", "maybe", "no"].includes(rating)) return json(400, { error: "rating must be yes, maybe, no or null" });
         rate(String(slateId), String(candidateId), rating as Rating | null, feedback);
+        return json(200, state());
+      }
+      if (req.method === "POST" && url.pathname === "/api/outcome") {
+        let body = "";
+        for await (const chunk of req) { body += chunk; if (body.length > 5_000) throw new Error("Too large"); }
+        const { slateId, candidateId, outcome } = JSON.parse(body);
+        setOutcome(String(slateId), String(candidateId), (outcome || null) as Outcome | null);
         return json(200, state());
       }
       // Static files: the portal page and the brand art. Nothing outside these two folders is served.
