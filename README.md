@@ -81,6 +81,8 @@ Read the nos hardest. What they rule out is sharper than what they approve.
 Don't clone the yeses. If every yes is from one company you have found a seam, not a profile.
 ```
 
+Then it reads what happened after each yes. Hires and interviews count for more than any rating, and "not a fit after all" tells it exactly where it went wrong.
+
 It also saves **lessons** (durable conclusions like "founder rejects anyone without production edge deployment") and retires them when a new rating contradicts one. Run `starcatcher brief <search>` any time to see exactly what it will read next.
 
 ### The pool is never reordered by past ratings
@@ -194,7 +196,7 @@ npm run starcatcher -- share delete    # remove everything this install has sent
 
 What never leaves your machine: names, profile links, photos, contact details, your company's name, your intake notes, pay, anyone found through a paid data tool or an import, and anyone based in Europe or the UK. De-identification runs on your computer before sending and again on arrival, and anything that might still name someone is held out until a human checks it. Arra commits publicly never to re-identify anyone, and binds every recipient to the same. The full terms are in [DATA.md](DATA.md).
 
-Recording what happened after a yes (reached out, interviewed, hired) in the portal makes your ratings far more useful, and it's how Starcatcher's calibration gets grounded in real outcomes.
+**Teach it with outcomes.** In the portal, mark what happened after each yes: reached out, interviewed, hired, or not a fit after all. Starcatcher reads every outcome before its next search and trusts it above everything else. A yes is a prediction. A hire is proof. The more outcomes you record, the faster it learns who actually gets hired for you.
 
 ## Guardrails that live in code
 

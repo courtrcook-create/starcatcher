@@ -140,10 +140,10 @@ function render() {
     <div class="progress">${s.slate.items.map((i) => `<i class="${i.rating ? "on" : ""}"></i>`).join("")}</div>
     ${s.complete ? `<div class="done"><img src="/assets/poses/starcatcher-09-delighted.png" alt="" /><div><strong>Slate ${s.slate.slateNo} is rated. Thank you.</strong><p>Starcatcher is reading what you said tonight. Your next ${s.slateSize} arrive tomorrow.</p></div></div>` : ""}
     <div class="deck">${s.slate.items.map((i) => card(i, s.slate.id)).join("")}</div>
-    ${s.yeses.length ? `<section class="yeses"><h2>Your yeses</h2><p class="sub">A recruiter reaches out to each of these within a day.</p>
+    ${s.yeses.length ? `<section class="yeses"><h2>Your yeses</h2><p class="sub">Tell Starcatcher what happened with each one. Every outcome teaches it who actually gets hired, so tomorrow's picks get sharper.</p>
       ${s.yeses.map((y) => `<div class="row"><div>${esc(y.name)} <span>${esc([y.headline, y.company].filter(Boolean).join(" at "))}${y.feedback ? ` · "${esc(y.feedback)}"` : ""}</span></div>
         <select aria-label="What happened with ${esc(y.name)}" data-oslate="${esc(y.slateId)}" data-ocand="${esc(y.candidateId)}">
-          ${[["", "What happened?"], ["reached_out", "Reached out"], ["replied", "Replied"], ["interviewed", "Interviewed"], ["offer", "Offer"], ["hired", "Hired"], ["not_interested", "Not interested"], ["not_a_fit", "Not a fit after all"]]
+          ${[["", "What happened? (teaches Starcatcher)"], ["reached_out", "Reached out"], ["replied", "Replied"], ["interviewed", "Interviewed"], ["offer", "Offer"], ["hired", "Hired"], ["not_interested", "Not interested"], ["not_a_fit", "Not a fit after all"]]
             .map(([v, l]) => `<option value="${v}" ${y.outcome === v || (!y.outcome && !v) ? "selected" : ""}>${l}</option>`).join("")}
         </select></div>`).join("")}</section>` : ""}`;
 }

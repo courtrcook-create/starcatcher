@@ -93,3 +93,17 @@ test("write-ups about who someone is, not what they did, are rejected", () => {
   assert.match(rejectReason({ ...p, summary: "Young and hungry engineer." }, ctx)!, /skills and evidence/);
   assert.equal(rejectReason({ ...p, summary: "Fixed race conditions in the edge runtime." }, ctx), null);
 });
+
+test("outcomes after a yes reach the brief, ahead of ratings", async () => {
+  const { setOutcome } = await import("../src/slates.ts");
+  const s = setup(3);
+  const slate = (releaseSlate(s.id) as any).slate;
+  rate(slate.id, slate.items[0].candidateId, "yes", "shipped to the field");
+  rate(slate.id, slate.items[1].candidateId, "yes");
+  setOutcome(slate.id, slate.items[0].candidateId, "hired");
+  setOutcome(slate.id, slate.items[1].candidateId, "not_a_fit");
+  const brief = calibrationBrief(load(), s);
+  assert.match(brief, /What happened after a yes/);
+  assert.match(brief, /HIRED: .*shipped to the field/);
+  assert.match(brief, /NOT A FIT AFTER ALL/);
+});
