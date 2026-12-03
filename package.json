@@ -1,0 +1,27 @@
+{
+  "name": "starcatcher",
+  "version": "0.1.0",
+  "description": "A sourcing agent that earns the next slate. Three calibrated profiles a day, rated before the next three arrive.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Courtney Cook <https://arratalent.com>",
+  "homepage": "https://arratalent.com",
+  "keywords": ["recruiting", "sourcing", "ai-agent", "claude", "calibration", "talent"],
+  "engines": { "node": ">=20" },
+  "bin": { "starcatcher": "./src/cli.ts" },
+  "scripts": {
+    "demo": "tsx src/cli.ts demo",
+    "serve": "tsx src/cli.ts serve",
+    "starcatcher": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.60.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

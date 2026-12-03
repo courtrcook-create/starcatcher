@@ -1,0 +1,220 @@
+<p align="center">
+  <img src="assets/banner.jpg" alt="Starcatcher by Arra, AI sourcing agent" width="100%" />
+</p>
+
+<h1 align="center">Starcatcher</h1>
+
+<p align="center">
+  <strong>A sourcing agent that earns the next slate.</strong><br/>
+  Three calibrated profiles a day. Rate them, and tomorrow's three get sharper.<br/>
+  <sub>by <a href="https://arratalent.com">Arra</a> · built by <a href="#the-creator">Courtney Cook</a></sub>
+</p>
+
+---
+
+Most sourcing tools hand you a firehose. Fifty profiles, a backlog you never read, and a vendor who has no idea which ones were any good.
+
+Starcatcher does the opposite. It finds **three people a day** for a role. The hiring manager rates them **yes, maybe or no**, ideally with one line on why. **Nothing new arrives until those three are rated.** Then Starcatcher reads every word they said, adjusts where it looks, and comes back tomorrow with three more.
+
+The gate is the product. A tool that keeps sending whether or not anyone looked learns nothing. This one can't run ahead of what it has learned.
+
+This is the engine behind [Arra](https://arratalent.com), a recruiting firm superpowered by Starcatcher. It has filled Member of Technical Staff, Field Applications Engineer, Engineering Manager, GTM Engineer and Strategic Project Lead roles at AI and hardware companies. Now it's yours.
+
+## Try it in one minute
+
+No API key needed for the demo. Everyone in it is made up.
+
+```bash
+git clone https://github.com/courtrcook-create/starcatcher.git
+cd starcatcher
+npm install
+npm run demo
+```
+
+Open **http://localhost:4747**. You get slate 1 for a fictional founding computer vision role.
+
+<p align="center"><img src="assets/portal.png" alt="The Starcatcher portal: three profile cards, each rated yes, maybe or no" width="90%" /></p>
+ Rate all three and watch the gate close. To skip ahead a day in the demo:
+
+```bash
+npm run starcatcher -- release --now
+```
+
+<p align="center"><img src="assets/poses/starcatcher-02-searching.png" width="120" alt="" /></p>
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Role brief<br/>must-haves, location,<br/>intake notes] --> B(Starcatcher searches<br/>the public web)
+    B --> C[Pool of evidenced<br/>profiles]
+    C --> D{Today's slate<br/>of 3}
+    D --> E[Hiring manager rates<br/>yes / maybe / no<br/>+ why]
+    E -->|every word, quoted| F[Calibration brief<br/>+ saved lessons]
+    F --> B
+    E -->|yes| G[A human recruiter<br/>reaches out within a day]
+```
+
+### Three rules, and why each one is a rule
+
+**1. The next slate waits until this one is fully rated.** Two of three rated releases nothing. Holding the slate keeps the pile small and guarantees the calibration signal actually arrives.
+
+**2. One slate a day, even if you finish early.** Rate three at 9am and get three more at 9:01, and you're back to a feed. The daily rhythm makes it a habit. It also gives Starcatcher a night to act on what it just learned.
+
+**3. Never a short slate, silently.** Two profiles when you promised three looks exactly like the engine running dry. So a short slate is held, and you're told Starcatcher needs to find more.
+
+### Calibration is written in words
+
+Starcatcher never turns ratings into a score. A number like "fit 4.2" tells an agent nothing it can search differently on. Instead, before every run it reads a brief that quotes the hiring manager directly:
+
+```
+## What the hiring manager has said
+6 profiles rated: 2 yes, 1 maybe, 3 no.
+
+**No. Stop bringing these:**
+- Robotics Engineer at a university lab. They said: "pure research, needs to have shipped"
+
+**Yes. Bring more of what is working here:**
+- Senior Perception Engineer at an ag-robotics startup. They said: "exactly the field time we want"
+
+Read the nos hardest. What they rule out is sharper than what they approve.
+Don't clone the yeses. If every yes is from one company you have found a seam, not a profile.
+```
+
+It also saves **lessons** (durable conclusions like "founder rejects anyone without production edge deployment") and retires them when a new rating contradicts one. Run `starcatcher brief <search>` any time to see exactly what it will read next.
+
+### The pool is never reordered by past ratings
+
+This one is subtle. Starcatcher picks each slate by its own fit read, never by "who looks most like past yeses." A slate that only shows what you already liked stops being calibration and turns into an echo. The learning happens upstream, in where Starcatcher goes looking, so a surprising yes is always possible.
+
+## Use it for a real role
+
+You need Node 20+ and an [Anthropic API key](https://console.anthropic.com).
+
+```bash
+cp .env.example .env              # add your ANTHROPIC_API_KEY
+cp examples/search.example.json my-role.json   # describe your role
+
+npm run starcatcher -- init my-role.json       # prints a search id, e.g. 3f9a12c0
+npm run starcatcher -- source 3f9a             # Starcatcher goes looking (a few minutes)
+npm run starcatcher -- release 3f9a            # today's slate goes out
+npm run serve                                  # rate it at http://localhost:4747
+```
+
+Then once a day, release and top up the pool. A cron line is plenty:
+
+```bash
+0 8 * * *  cd /path/to/starcatcher && npm run starcatcher -- release && npm run starcatcher -- source 3f9a
+```
+
+| Command | What it does |
+|---|---|
+| `demo` | Loads a made-up role, releases slate 1, opens the portal |
+| `init <role.json>` | Creates a search from a role file |
+| `list` | Your searches and where each one stands |
+| `source <search>` | A sourcing round: search, evidence, save |
+| `release [search]` | Releases today's slate if one is due |
+| `status <search>` | Pool size, slates, yeses, lessons |
+| `brief <search>` | Prints the exact brief Starcatcher reads next |
+| `serve` | Starts the rating portal |
+
+### The role file
+
+```jsonc
+{
+  "title": "Founding Computer Vision Engineer",
+  "company": "Northlight Robotics",
+  "brief": "First CV hire. Owns perception end to end on outdoor robots.",
+  "slateSize": 3,
+  "calibration": {
+    "locationAllow": ["Bay Area", "San Francisco", "Davis"],  // a rule
+    "avoidCompanies": ["Northlight Robotics"],                 // a rule
+    "mustHaves": ["Has shipped a vision model to edge hardware in production"],
+    "niceToHaves": ["Agriculture or field robotics"],
+    "targetCompanies": ["Ag-robotics startups", "Drone inspection companies"],
+    "seniority": "Senior IC",
+    "intakeNotes": "Founder: 'I care whether their model survived a farm.'"
+  }
+}
+```
+
+## Guardrails that live in code
+
+A rule the model can talk itself out of is a suggestion. These are enforced in [`src/guardrails.ts`](src/guardrails.ts) before anything is saved:
+
+- **No invented people.** Every URL from every web search is recorded. A profile link Starcatcher didn't actually see in a result is rejected.
+- **Location and never-source lists are hard rules.** Outside the allow-list or from an avoided company means rejected, however strong.
+- **Skills and evidence only.** Write-ups that mention age, gender, ethnicity, religion, disability or common proxies (like "young and hungry" or graduation-year cutoffs) are bounced back for a rewrite.
+- **No LinkedIn scraping.** Starcatcher works from search-result snippets and the open web: GitHub, papers, patents, talks, company pages, personal sites.
+- **Every claim carries a source.** Evidence links that weren't seen in a search are dropped.
+- **The fit score stays private.** The portal shows reasons, never grades.
+
+And two things Starcatcher will never do: **it never contacts a candidate**, and **it never rejects anyone.** When a hiring manager says yes, a human recruiter picks it up and reaches out.
+
+## Responsible use
+
+Starcatcher surfaces people from public professional information and explains why. Humans decide everything after that. If you use it in hiring, you're responsible for the rules where you hire. NYC Local Law 144, the Colorado AI Act and the EU AI Act are good places to start reading. Keep your `.starcatcher/` folder private: it holds your candidates and ratings, and it's in `.gitignore` for a reason.
+
+## Under the hood
+
+```
+src/
+  slates.ts      the gate: release, rate, one-a-day, never short
+  brief.ts       ratings + lessons, written as prose for the agent
+  agent.ts       the sourcing run (Claude + web search + two tools)
+  prompt.md      Starcatcher's personality and rules
+  guardrails.ts  everything checked before a profile is saved
+  store.ts       one JSON file. Swap it for Postgres when you outgrow it
+  server.ts      the portal API (localhost only, no auth: add your own)
+  portal/        one HTML page, a starfield, and three cards
+test/            the gate and the guardrails, tested
+```
+
+No framework, no database, no build step. About 1,000 lines you can read in an afternoon.
+
+```bash
+npm test          # the gate and guardrails
+npm run typecheck
+```
+
+## Ideas for what's next
+
+Pull requests welcome. Some directions that would be great:
+
+- **ATS connectors** (Ashby, Greenhouse, Lever) so slates live where recruiters already work
+- **A second front door for engineers**: GitHub scanning that reads what someone actually built
+- **Research reads** for research roles: score topic overlap and quality separately, from the papers themselves
+- **Slack or email delivery** of the daily slate
+- **Postgres / Supabase store** for teams
+
+## The creator
+
+<table>
+<tr>
+<td width="180" valign="top"><img src="assets/poses/starcatcher-01-signature.png" width="160" alt="Starcatcher, the illustrated character" /></td>
+<td valign="top">
+
+### Courtney Cook
+**World's most cracked recruiter.**
+
+Courtney finds the people nobody else can find. She has placed an ornithologist at an outdoor tech company, computer vision engineers other agencies gave up on, and semiconductor specialists in job titles that didn't exist yet.
+
+She came up through HR and employee relations, worked at Meta, and then started [**Arra**](https://arratalent.com), a recruiting firm for AI, computer vision, research and hardware teams. Her whole thesis fits on a sticky note: busy hiring managers don't want volume. They want the right person. So she built a sourcer that sends three a day and refuses to send more until it has learned something.
+
+She opened her first GitHub account in September 2026 to build Starcatcher. When Arra sends a client someone Courtney has actually talked to, that person typically gets hired.
+
+She is also a hypnotherapist, which she maintains is relevant to closing candidates.
+
+**Say hi:** [arratalent.com](https://arratalent.com)
+
+</td>
+</tr>
+</table>
+
+## License
+
+[MIT](LICENSE). Use it, fork it, build a company on it. A star or a shout-out to [@Arra](https://arratalent.com) is always appreciated.
+
+The Starcatcher character art and the Arra name and logo are Arra's brand. You're welcome to show them when you talk about this project. Please don't use them as the branding for your own product.
+
+<p align="center"><img src="assets/poses/starcatcher-09-delighted.png" width="110" alt="" /><br/><sub>Searching in the stars, not wishing.</sub></p>

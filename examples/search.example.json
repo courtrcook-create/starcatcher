@@ -1,0 +1,29 @@
+{
+  "_note": "A made-up role at a made-up company, to show the shape. Copy this file, fill in your own role, then run: starcatcher init your-role.json",
+  "title": "Founding Computer Vision Engineer",
+  "company": "Northlight Robotics",
+  "brief": "First CV hire at a 12-person seed-stage startup putting vision on autonomous orchard robots. They will own perception end to end: data collection in the field, training, and getting models running on edge hardware in direct sun, dust and rain.",
+  "slateSize": 3,
+  "calibration": {
+    "locationAllow": ["San Francisco", "Bay Area", "Oakland", "Berkeley", "San Jose", "Palo Alto", "Davis", "Sacramento"],
+    "avoidCompanies": ["Northlight Robotics"],
+    "mustHaves": [
+      "Has shipped a vision model that runs on edge hardware in production",
+      "Has owned a perception system end to end, from data to deployment",
+      "5+ years of hands-on computer vision work"
+    ],
+    "niceToHaves": [
+      "Agriculture, outdoor or field robotics",
+      "Startup experience, ideally an early hire",
+      "Open-source work in detection or segmentation"
+    ],
+    "targetCompanies": [
+      "Ag-robotics startups",
+      "Autonomous trucking and mining",
+      "Drone inspection companies",
+      "University field-robotics labs"
+    ],
+    "seniority": "Senior IC. Wants to build, not manage, for at least the first year.",
+    "intakeNotes": "Founder said: 'I don't care where they went to school. I care whether their model survived a farm.' Pure research profiles have not worked for them. Strong preference for people who have been out in the field with the hardware."
+  }
+}

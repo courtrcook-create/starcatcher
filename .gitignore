@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+# Your searches, candidates and ratings live here. Never commit them.
+.starcatcher/
+*.log
+.DS_Store

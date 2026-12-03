@@ -1,0 +1,133 @@
+{
+  "_note": "Demo data. Every person, company and link in this file is made up. The links point at example.com on purpose.",
+  "candidates": [
+    {
+      "fullName": "Mara Lindqvist",
+      "headline": "Senior Perception Engineer",
+      "currentCompany": "Furrow Autonomy",
+      "location": "Davis, CA",
+      "profileUrl": "https://example.com/people/mara-lindqvist",
+      "summary": "Built the fruit-detection stack that runs on every Furrow harvester, about 400 machines across three states, on a Jetson in full sun. Owned it from field data collection through quantised deployment. Exactly the 'survived a farm' profile the founder described.",
+      "evidence": [
+        { "claim": "Talk: 'Detection that survives harvest season', covering glare, dust and occlusion on edge hardware", "url": "https://example.com/talks/survives-harvest" },
+        { "claim": "Maintains an open-source orchard segmentation dataset with field annotations", "url": "https://example.com/code/orchard-seg" }
+      ],
+      "concerns": "Four years at her current company. Worth asking early whether she is open to a seed-stage move.",
+      "fitScore": 5,
+      "links": { "talk": "https://example.com/talks/survives-harvest", "github": "https://example.com/code/orchard-seg" }
+    },
+    {
+      "fullName": "Dev Raghunathan",
+      "headline": "Staff ML Engineer, Perception",
+      "currentCompany": "Haulpath",
+      "location": "Oakland, CA",
+      "profileUrl": "https://example.com/people/dev-raghunathan",
+      "summary": "Took Haulpath's dust-robust lidar and camera fusion model from prototype to the fleet running at three open-pit mines. Second engineer at the company, so he has done the zero-to-one part before.",
+      "evidence": [
+        { "claim": "Engineering blog post on keeping perception alive in heavy dust", "url": "https://example.com/blog/dust-fusion" },
+        { "claim": "Listed as early team on the company's about page", "url": "https://example.com/haulpath/about" }
+      ],
+      "concerns": "Mining, not agriculture. The outdoor-edge problems carry over, the crop domain doesn't.",
+      "fitScore": 4,
+      "links": { "blog": "https://example.com/blog/dust-fusion" }
+    },
+    {
+      "fullName": "Inés Calloway",
+      "headline": "Computer Vision Lead",
+      "currentCompany": "Skyward Survey",
+      "location": "San Jose, CA",
+      "profileUrl": "https://example.com/people/ines-calloway",
+      "summary": "Built the crack-detection models that run onboard Skyward's inspection drones, flown on thousands of bridge and powerline inspections. Ships to constrained hardware for a living.",
+      "evidence": [
+        { "claim": "Co-author on a workshop paper about onboard defect detection under variable light", "url": "https://example.com/papers/onboard-defects" },
+        { "claim": "Contributor to a popular open-source detection library, adding INT8 export", "url": "https://example.com/code/detect-lib" }
+      ],
+      "concerns": "Title says Lead. Confirm she still writes code most days.",
+      "fitScore": 4,
+      "links": { "paper": "https://example.com/papers/onboard-defects" }
+    },
+    {
+      "fullName": "Tomasz Brenner",
+      "headline": "Robotics Engineer",
+      "currentCompany": "Field Robotics Lab, a public university",
+      "location": "Berkeley, CA",
+      "profileUrl": "https://example.com/people/tomasz-brenner",
+      "summary": "Spent two seasons running the lab's vineyard robot, owning the vision pipeline that guided pruning cuts. Rare mix of research depth and real field time.",
+      "evidence": [
+        { "claim": "Lab project page lists him as perception lead for the vineyard robot", "url": "https://example.com/lab/vineyard" }
+      ],
+      "concerns": "Mostly research. No production deployment yet, which the founder has said hasn't worked for them.",
+      "fitScore": 3,
+      "links": {}
+    },
+    {
+      "fullName": "Akosua Mensah-Hart",
+      "headline": "Senior Software Engineer, Vision",
+      "currentCompany": "Greenrow",
+      "location": "Sacramento, CA",
+      "profileUrl": "https://example.com/people/akosua-mensah-hart",
+      "summary": "Wrote the weed-detection model behind Greenrow's precision sprayer, and the on-device retraining loop that lets it adapt per field. One of the first five engineers.",
+      "evidence": [
+        { "claim": "Patent co-inventor on per-field adaptation for spray targeting", "url": "https://example.com/patents/field-adapt" },
+        { "claim": "Conference talk on shipping vision to tractors", "url": "https://example.com/talks/tractor-vision" }
+      ],
+      "fitScore": 5,
+      "links": { "patent": "https://example.com/patents/field-adapt", "talk": "https://example.com/talks/tractor-vision" }
+    },
+    {
+      "fullName": "Rafael Quintero",
+      "headline": "Senior Computer Vision Engineer",
+      "currentCompany": "Ironbark Trucks",
+      "location": "Palo Alto, CA",
+      "profileUrl": "https://example.com/people/rafael-quintero",
+      "summary": "Owns night and rain perception for Ironbark's autonomous trucks. Took a weather-robust detector from research to a fleet doing daily highway freight.",
+      "evidence": [
+        { "claim": "Team page credits him with the adverse-weather perception stack", "url": "https://example.com/ironbark/team" }
+      ],
+      "concerns": "Big-company scale now. Check appetite for a 12-person startup.",
+      "fitScore": 4,
+      "links": {}
+    },
+    {
+      "fullName": "Hana Whitfield",
+      "headline": "Founding Engineer",
+      "currentCompany": "Pollen Labs (acquired)",
+      "location": "San Francisco, CA",
+      "profileUrl": "https://example.com/people/hana-whitfield",
+      "summary": "Founding engineer at a pollination-robotics startup that was acquired last year. Built its flower-detection model and the edge deployment, then stayed through the acquisition.",
+      "evidence": [
+        { "claim": "Acquisition announcement names her as a founding engineer", "url": "https://example.com/news/pollen-acquired" },
+        { "claim": "Personal site with a write-up of the flower-detection model", "url": "https://example.com/hana/flowers" }
+      ],
+      "fitScore": 5,
+      "links": { "site": "https://example.com/hana/flowers" }
+    },
+    {
+      "fullName": "Owen Achterberg",
+      "headline": "Machine Learning Engineer",
+      "currentCompany": "Orchard Sense",
+      "location": "Davis, CA",
+      "profileUrl": "https://example.com/people/owen-achterberg",
+      "summary": "Trains the yield-estimation models Orchard Sense runs on its tractor-mounted cameras. Strong on data pipelines and field data quality.",
+      "evidence": [
+        { "claim": "Blog post on cleaning ten million orchard images", "url": "https://example.com/blog/orchard-data" }
+      ],
+      "concerns": "About four years of CV, under the five-year must-have. Exceptional data work, but saved as a stretch.",
+      "fitScore": 3,
+      "links": {}
+    },
+    {
+      "fullName": "Lucía Ferreira-Stone",
+      "headline": "Senior Perception Engineer",
+      "currentCompany": "Tern Aerial",
+      "location": "Oakland, CA",
+      "profileUrl": "https://example.com/people/lucia-ferreira-stone",
+      "summary": "Built the canopy-mapping models that run onboard Tern's crop-scouting drones, and the tooling that lets agronomists correct labels in the field.",
+      "evidence": [
+        { "claim": "Talk on human-in-the-loop labeling for crop scouting", "url": "https://example.com/talks/crop-labels" }
+      ],
+      "fitScore": 4,
+      "links": { "talk": "https://example.com/talks/crop-labels" }
+    }
+  ]
+}

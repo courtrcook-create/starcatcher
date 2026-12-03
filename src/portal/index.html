@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Starcatcher by Arra</title>
+<link rel="icon" href="/assets/poses/starcatcher-04-found-it.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #140F2E; --night: #0D0A1F; --accent: #6E45F2; --accent-light: #A78BFA;
+    --tint: #EAE4FE; --paper: #F9F7FE; --muted: #9D97C2; --line: rgba(167,139,250,.18);
+    --yes: #7EE2B8; --maybe: #F5CF7A; --no: #F29BA8;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--night); }
+  body { margin: 0; font-family: "DM Sans", system-ui, sans-serif; color: var(--paper);
+    background: radial-gradient(1200px 700px at 80% -10%, #2A1F5C 0%, var(--ink) 45%, var(--night) 100%) fixed; min-height: 100vh; }
+  canvas#sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  main { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; }
+  header { display: flex; align-items: center; gap: 20px; margin-bottom: 28px; }
+  header img { width: 72px; height: 72px; object-fit: contain; border-radius: 50%; background: radial-gradient(circle, rgba(110,69,242,.35), transparent 70%); }
+  .mark { font-weight: 600; letter-spacing: -.01em; font-size: 20px; }
+  .mark span { margin-left: 10px; font-weight: 500; font-size: 13px; letter-spacing: .32em; color: var(--accent-light); }
+  .tag { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .tabs button { background: transparent; color: var(--tint); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: white; }
+  h1 { font-weight: 500; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.02em; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .progress { display: flex; gap: 6px; margin: 0 0 22px; }
+  .progress i { height: 4px; flex: 1; border-radius: 4px; background: var(--line); }
+  .progress i.on { background: var(--accent-light); box-shadow: 0 0 10px rgba(167,139,250,.6); }
+  .deck { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .card { background: rgba(20,15,46,.72); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .card.rated-yes { border-color: rgba(126,226,184,.55); } .card.rated-maybe { border-color: rgba(245,207,122,.55); } .card.rated-no { border-color: rgba(242,155,168,.45); }
+  .name { font-size: 20px; font-weight: 600; margin: 0; }
+  .meta { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
+  .why { font-size: 15px; line-height: 1.5; margin: 0; color: var(--tint); }
+  .why::first-line { color: white; }
+  details { font-size: 14px; color: var(--tint); }
+  summary { cursor: pointer; color: var(--accent-light); }
+  ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.5; }
+  a { color: var(--accent-light); }
+  .concern { font-size: 13px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 10px; margin: 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .links a { font-size: 12px; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+  .rate { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: auto; }
+  .rate button { font: inherit; font-size: 14px; font-weight: 600; padding: 10px 0; border-radius: 10px; cursor: pointer; background: transparent; color: var(--tint); border: 1px solid var(--line); }
+  .rate button[data-r="yes"][aria-pressed="true"] { background: var(--yes); color: var(--ink); border-color: var(--yes); }
+  .rate button[data-r="maybe"][aria-pressed="true"] { background: var(--maybe); color: var(--ink); border-color: var(--maybe); }
+  .rate button[data-r="no"][aria-pressed="true"] { background: var(--no); color: var(--ink); border-color: var(--no); }
+  textarea { width: 100%; min-height: 58px; resize: vertical; font: inherit; font-size: 14px; color: var(--paper); background: rgba(13,10,31,.6); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  textarea::placeholder { color: var(--muted); }
+  .done { display: flex; align-items: center; gap: 20px; background: rgba(110,69,242,.16); border: 1px solid var(--line); border-radius: 18px; padding: 18px 22px; margin-bottom: 22px; }
+  .done img { width: 80px; height: 80px; object-fit: contain; }
+  .done p { margin: 4px 0 0; color: var(--tint); }
+  .empty { text-align: center; padding: 60px 20px; color: var(--tint); }
+  .empty img { width: 160px; margin-bottom: 12px; }
+  section.yeses { margin-top: 40px; }
+  section.yeses h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  section.yeses .row { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  section.yeses .row span { color: var(--muted); }
+  footer { margin-top: 56px; color: var(--muted); font-size: 13px; text-align: center; }
+  :focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <img src="/assets/poses/starcatcher-05-curious.png" alt="" />
+    <div>
+      <div class="mark">arra<span>STARCATCHER</span></div>
+      <div class="tag">Searching in the stars, not wishing.</div>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div id="view" aria-live="polite"></div>
+  <footer>Starcatcher by Arra · built by Courtney Cook · <a href="https://arratalent.com">arratalent.com</a></footer>
+</main>
+
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => /^https:\/\//i.test(String(u ?? "")) ? esc(u) : "#";
+let data = [], current = null;
+const drafts = {};
+
+async function refresh(next) {
+  data = next ?? await (await fetch("/api/state")).json();
+  if (!current || !data.find((s) => s.id === current)) current = data[0]?.id ?? null;
+  render();
+}
+
+async function sendRating(slateId, candidateId, rating, feedback) {
+  const res = await fetch("/api/rate", { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ slateId, candidateId, rating, feedback }) });
+  const body = await res.json();
+  if (!res.ok) return alert(body.error);
+  refresh(body);
+}
+
+function card(item, slateId) {
+  const c = item.candidate, r = item.rating;
+  const meta = [c.headline, c.currentCompany].filter(Boolean).join(" at ");
+  const links = Object.entries(c.links || {}).map(([k, v]) => `<a href="${safeUrl(v)}" target="_blank" rel="noopener">${esc(k)}</a>`).join("");
+  const ev = (c.evidence || []).map((e) => `<li>${esc(e.claim)}${e.url ? ` <a href="${safeUrl(e.url)}" target="_blank" rel="noopener">source</a>` : ""}</li>`).join("");
+  const key = `${slateId}:${c.id}`;
+  const fb = drafts[key] ?? item.feedback ?? "";
+  return `<article class="card ${r ? "rated-" + r : ""}">
+    <div><p class="name">${esc(c.fullName)}</p><p class="meta">${esc(meta)}${c.location ? " · " + esc(c.location) : ""}</p></div>
+    <p class="why">${esc(c.summary)}</p>
+    ${ev ? `<details><summary>Why we think so</summary><ul>${ev}</ul></details>` : ""}
+    ${c.concerns ? `<p class="concern">Worth checking: ${esc(c.concerns)}</p>` : ""}
+    <div class="links"><a href="${safeUrl(c.profileUrl)}" target="_blank" rel="noopener">profile</a>${links}</div>
+    <textarea data-key="${esc(key)}" placeholder="Why? One line teaches Starcatcher more than ten ratings." aria-label="Why, for ${esc(c.fullName)}">${esc(fb)}</textarea>
+    <div class="rate" role="group" aria-label="Rate ${esc(c.fullName)}">
+      ${["yes", "maybe", "no"].map((x) => `<button data-r="${x}" data-slate="${esc(slateId)}" data-cand="${esc(c.id)}" aria-pressed="${r === x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join("")}
+    </div>
+  </article>`;
+}
+
+function render() {
+  document.getElementById("tabs").innerHTML = data.map((s) =>
+    `<button role="tab" aria-selected="${s.id === current}" data-tab="${esc(s.id)}">${esc(s.title)}</button>`).join("");
+  const s = data.find((x) => x.id === current);
+  const view = document.getElementById("view");
+  if (!s) { view.innerHTML = `<div class="empty"><img src="/assets/poses/starcatcher-10-listening.png" alt="" /><p>No searches yet. Run <code>npm run demo</code> or <code>starcatcher init</code>.</p></div>`; return; }
+  if (!s.slate) { view.innerHTML = `<h1>${esc(s.title)}</h1><p class="sub">${esc(s.company)}</p><div class="empty"><img src="/assets/poses/starcatcher-02-searching.png" alt="" /><p>Starcatcher is still looking. Your first slate lands here.</p></div>`; return; }
+  const rated = s.slate.items.filter((i) => i.rating).length, total = s.slate.items.length;
+  view.innerHTML = `
+    <h1>${esc(s.title)}</h1>
+    <p class="sub">${esc(s.company)} · Slate ${s.slate.slateNo} · ${rated} of ${total} rated</p>
+    <div class="progress">${s.slate.items.map((i) => `<i class="${i.rating ? "on" : ""}"></i>`).join("")}</div>
+    ${s.complete ? `<div class="done"><img src="/assets/poses/starcatcher-09-delighted.png" alt="" /><div><strong>Slate ${s.slate.slateNo} is rated. Thank you.</strong><p>Starcatcher is reading what you said tonight. Your next ${s.slateSize} arrive tomorrow.</p></div></div>` : ""}
+    <div class="deck">${s.slate.items.map((i) => card(i, s.slate.id)).join("")}</div>
+    ${s.yeses.length ? `<section class="yeses"><h2>Your yeses</h2><p class="sub">A recruiter reaches out to each of these within a day.</p>
+      ${s.yeses.map((y) => `<div class="row">${esc(y.name)} <span>${esc([y.headline, y.company].filter(Boolean).join(" at "))}${y.feedback ? ` · "${esc(y.feedback)}"` : ""}</span></div>`).join("")}</section>` : ""}`;
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.tab) { current = t.dataset.tab; render(); return; }
+  if (t.dataset.r) {
+    const key = `${t.dataset.slate}:${t.dataset.cand}`;
+    const ta = document.querySelector(`textarea[data-key="${CSS.escape(key)}"]`);
+    const same = t.getAttribute("aria-pressed") === "true";
+    sendRating(t.dataset.slate, t.dataset.cand, same ? null : t.dataset.r, ta?.value ?? "");
+  }
+});
+document.addEventListener("input", (e) => { if (e.target.dataset?.key) drafts[e.target.dataset.key] = e.target.value; });
+document.addEventListener("focusout", (e) => {
+  const k = e.target.dataset?.key; if (!k) return;
+  const [slateId, candId] = k.split(":");
+  const s = data.find((x) => x.slate?.id === slateId); const item = s?.slate.items.find((i) => i.candidate.id === candId);
+  if (item?.rating && (item.feedback ?? "") !== e.target.value) sendRating(slateId, candId, item.rating, e.target.value);
+});
+
+// The sky. Three depths of stars, a slow twinkle, and the odd shooting star. Still if you prefer reduced motion.
+(() => {
+  const cv = document.getElementById("sky"), ctx = cv.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tints = ["242,239,255", "242,239,255", "242,239,255", "201,186,255", "255,226,170", "170,226,255"];
+  let w, h, stars = [], shoot = null, nextShoot = performance.now() + 5000;
+  const seed = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: Math.round(w * h / 2600) }, () => { const d = Math.random() < .7 ? 0 : Math.random() < .75 ? 1 : 2;
+      return { x: Math.random() * w, y: Math.random() * h, r: [.5, .8, 1.3][d] * (0.7 + Math.random() * .6), d, p: Math.random() * 6.3, s: .4 + Math.random(), t: tints[Math.floor(Math.random() * tints.length)] }; });
+  };
+  const draw = (t) => {
+    ctx.clearRect(0, 0, w, h);
+    for (const s of stars) { const tw = still ? .8 : .55 + .45 * Math.sin(s.p + t / 1000 * s.s);
+      ctx.fillStyle = `rgba(${s.t},${[.45, .7, .95][s.d] * tw})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.3); ctx.fill(); }
+    if (!still) {
+      if (!shoot && t > nextShoot) shoot = { x: Math.random() * w * .7, y: Math.random() * h * .3, life: 1 };
+      if (shoot) { const g = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - 120, shoot.y - 50);
+        g.addColorStop(0, `rgba(242,239,255,${shoot.life})`); g.addColorStop(1, "rgba(242,239,255,0)");
+        ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - 120, shoot.y - 50); ctx.stroke();
+        shoot.x += 9; shoot.y += 3.8; shoot.life -= .018; if (shoot.life <= 0) { shoot = null; nextShoot = t + 7000 + Math.random() * 9000; } }
+      requestAnimationFrame(draw);
+    }
+  };
+  seed(); addEventListener("resize", () => { seed(); if (still) draw(0); }); requestAnimationFrame(draw);
+})();
+
+refresh();
+</script>
+</body>
+</html>
