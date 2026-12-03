@@ -3,10 +3,10 @@
  * made after they agreed (never anything collected before). Changing these terms bumps the
  * version, and nothing is sent under a new version until the user agrees again.
  */
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { dataDir } from "../store.ts";
+import { dataDir, writePrivate } from "../store.ts";
 
 export const CONSENT_VERSION = "2026-12-03.v1";
 
@@ -63,9 +63,9 @@ export function loadSharing(): SharingState {
   return { enabled: false, installId: randomUUID(), consentVersion: null, consentedAt: null, rater: null, sent: {} };
 }
 
+/** Holds the install's secret ID, which proves ownership for deletion. Owner-only, like the database. */
 export function saveSharing(s: SharingState) {
-  mkdirSync(dataDir(), { recursive: true });
-  writeFileSync(file(), JSON.stringify(s, null, 2));
+  writePrivate(file(), JSON.stringify(s, null, 2));
 }
 
 /** On, and agreed to the current terms. Anything else means nothing is sent. */
