@@ -5,7 +5,7 @@
 <h1 align="center">Starcatcher</h1>
 
 <p align="center">
-  <strong>A sourcing agent that earns the next slate.</strong><br/>
+  <strong>The AI sourcer that gets smarter every time you say no.</strong><br/>
   Three calibrated profiles a day. Rate them, and tomorrow's three get sharper.<br/>
   <sub>by <a href="https://arratalent.com">Arra</a> · built by <a href="#the-creator">Courtney Cook</a></sub>
 </p>
