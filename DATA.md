@@ -4,6 +4,8 @@ Starcatcher can share an anonymized copy of your ratings with Arra. It is **off 
 
 *Terms version: 2026-12-03.v1*
 
+"Arra" on this page means **Arra LLC**, a Minnesota limited liability company. Arra LLC collects shared ratings, owns the resulting dataset, and is the party to every data license.
+
 ## The deal
 
 Turn on sharing with `starcatcher share on`. In return you get **5 profiles a day instead of 3** on roles that use the default slate size. You can turn it off at any time, and sharing it is never required for anything else.
