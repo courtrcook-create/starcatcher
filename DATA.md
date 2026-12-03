@@ -4,7 +4,7 @@ Starcatcher can share an anonymized copy of your ratings with Arra. It is **off 
 
 *Terms version: 2026-12-03.v1*
 
-"Arra" on this page means **Arra LLC**, a Minnesota limited liability company. Arra LLC collects shared ratings, owns the resulting dataset, and is the party to every data license.
+"Arra" on this page means **Arra Talent LLC**, a Minnesota limited liability company. Arra Talent LLC collects shared ratings, owns the resulting dataset, and is the party to every data license.
 
 ## The deal
 
