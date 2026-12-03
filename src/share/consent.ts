@@ -35,6 +35,10 @@ Starcatcher works fully with sharing off. Full details: DATA.md`;
 
 export const ATTESTATION = "I have the right to share these role requirements and my ratings (for example, my employer or client allows it).";
 
+/** Exactly what the person read and confirmed. Its fingerprint is checked on Arra's side. */
+export const consentRecordText = () => `${CONSENT_TEXT}\n\n${ATTESTATION}`;
+export const TOOL_VERSION = "starcatcher/0.1";
+
 export type RaterRole = "hiring_manager" | "recruiter" | "founder" | "other";
 export type YearsBucket = "0-2" | "3-5" | "6-10" | "10+";
 
@@ -44,6 +48,10 @@ export interface SharingState {
   consentVersion: string | null;
   consentedAt: string | null;
   rater: { role: RaterRole; years: YearsBucket } | null;
+  /** Arra's receipt for this install's consent: proof on both sides. Null until recorded. */
+  consentReceipt?: { id: number; recorded_at: string; version: string } | null;
+  /** A withdrawal that couldn't reach Arra yet. Retried on every share command. */
+  pendingWithdrawal?: boolean;
   /** slate item keys ("slateId:candidateId") already sent, with the outcome last sent for each. */
   sent: Record<string, { at: string; outcome: string | null; rating: string }>;
 }

@@ -37,7 +37,8 @@ Run `starcatcher share preview` at any time to see the exact records that would 
 
 1. **De-identified on your computer, before sending.** Names and contact details are removed, cities become states, small employers become placeholders, and timestamps become months.
 2. **Checked again on arrival.** Anything with an email, link, phone number or data-vendor name is rejected. Anything that might still name a person is stored as *needs review* and kept out of every dataset until a human has checked it.
-3. **Stored separately and locked down.** Shared ratings live in a database used for nothing else. Nothing outside can read it. Your install is known only by a one-way hash of a random ID: no name, no email, no account.
+3. **Your consent is on record on both sides.** When you agree, Arra records which version of these terms you saw (checked word for word against this repo), that you confirmed you're allowed to share, and when. You keep the same receipt. Withdrawals and deletion requests are recorded too, and that record can't be edited or erased. Arra refuses any rating from an install without consent on record.
+4. **Stored separately and locked down.** Shared ratings live in a database used for nothing else. Nothing outside can read it. Your install is known only by a one-way hash of a random ID: no name, no email, no account.
 
 ## Arra's commitments
 

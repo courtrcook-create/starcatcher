@@ -7,7 +7,7 @@
  */
 import { load } from "../store.ts";
 import { buildRecords } from "./records.ts";
-import { loadSharing, saveSharing, sharingActive, CONSENT_VERSION } from "./consent.ts";
+import { loadSharing, saveSharing, sharingActive, CONSENT_VERSION, consentRecordText, TOOL_VERSION, type SharingState } from "./consent.ts";
 
 /** Set at launch to Arra's deployed endpoint. Can be overridden for testing with STARCATCHER_SHARE_URL. */
 export const DEFAULT_SHARE_URL = "";
@@ -25,9 +25,39 @@ async function post(path: string, body: unknown): Promise<any> {
   try { return JSON.parse(text); } catch { return {}; }
 }
 
-export async function sendPending(): Promise<{ sent: number; held: number; skipped: number }> {
+/**
+ * Record this install's consent with Arra, once per version, and keep Arra's receipt locally.
+ * Nothing is ever sent until this succeeds: the server refuses ratings without consent on record.
+ */
+export async function ensureConsentRecorded(sharing: SharingState): Promise<SharingState> {
+  if (sharing.consentReceipt?.version === CONSENT_VERSION) return sharing;
+  const res = await post("/consent", {
+    install_secret: sharing.installId, event: "granted", consent_version: CONSENT_VERSION,
+    consent_text: consentRecordText(), attested: true, rater: sharing.rater, tool_version: TOOL_VERSION,
+  });
+  sharing.consentReceipt = { id: Number(res?.receipt?.id), recorded_at: String(res?.receipt?.recorded_at ?? new Date().toISOString()), version: CONSENT_VERSION };
+  saveSharing(sharing);
+  return sharing;
+}
+
+/** Tell Arra this install withdrew. If Arra can't be reached, it's queued and retried. */
+export async function recordWithdrawal(): Promise<boolean> {
   const sharing = loadSharing();
+  if (!shareUrl()) { sharing.pendingWithdrawal = !!sharing.consentReceipt; saveSharing(sharing); return false; }
+  try {
+    await post("/consent", { install_secret: sharing.installId, event: "withdrawn", tool_version: TOOL_VERSION });
+    sharing.pendingWithdrawal = false; sharing.consentReceipt = null; saveSharing(sharing);
+    return true;
+  } catch {
+    sharing.pendingWithdrawal = true; saveSharing(sharing);
+    return false;
+  }
+}
+
+export async function sendPending(): Promise<{ sent: number; held: number; skipped: number }> {
+  let sharing = loadSharing();
   if (!sharingActive(sharing)) return { sent: 0, held: 0, skipped: 0 };
+  sharing = await ensureConsentRecorded(sharing);
   const db = load();
   const { records, localKeys, skipped } = buildRecords(db, sharing, { onlyUnsent: true });
   if (!records.length) return { sent: 0, held: 0, skipped: skipped.length };
@@ -43,6 +73,6 @@ export async function sendPending(): Promise<{ sent: number; held: number; skipp
 export async function requestDeletion(): Promise<void> {
   const sharing = loadSharing();
   await post("/delete", { install_secret: sharing.installId });
-  sharing.sent = {};
+  sharing.sent = {}; sharing.consentReceipt = null; sharing.pendingWithdrawal = false;
   saveSharing(sharing);
 }

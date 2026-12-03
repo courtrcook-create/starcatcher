@@ -20,5 +20,6 @@ Deno.serve(async (req) => {
   const { error } = await db.from("installs").delete().eq("install_hash", install_hash); // cascades to ratings
   if (error) return json(500, { error: "could not delete" });
   await db.from("deletion_log").insert({ install_hash, records_deleted: count ?? 0 });
+  await db.from("consent_events").insert({ install_hash, event: "deletion_requested" });
   return json(200, { deleted: count ?? 0 });
 });

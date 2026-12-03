@@ -24,6 +24,14 @@ Deno.serve(async (req) => {
 
   const install_hash = await sha256(`starcatcher-install|${secret}`);
 
+  // No consent on record, no data. The install's latest consent event must be "granted",
+  // under the same version these records claim.
+  const { data: consent } = await db.from("consent_events").select("id,event,consent_version").eq("install_hash", install_hash)
+    .order("recorded_at", { ascending: false }).order("id", { ascending: false }).limit(1).maybeSingle();
+  if (!consent || consent.event !== "granted" || consent.consent_version !== body.consent_version) {
+    return json(403, { error: "no consent on record for this install and version" });
+  }
+
   // Rate limit: a real hiring team rates a handful a day. Hundreds a day is noise or abuse.
   const since = new Date(Date.now() - 86_400_000).toISOString();
   const { count } = await db.from("ratings").select("id", { count: "exact", head: true }).eq("install_hash", install_hash).gte("updated_at", since);
@@ -43,7 +51,7 @@ Deno.serve(async (req) => {
     }, { onConflict: "install_hash", ignoreDuplicates: false });
     const rows = accepted.map((r) => ({
       install_hash, record_key: r.record_key, consent_version: r.consent_version, schema: r.schema, record: r,
-      needs_review: !!r.needs_review, updated_at: new Date().toISOString(),
+      needs_review: !!r.needs_review, updated_at: new Date().toISOString(), consent_event_id: consent.id,
     }));
     const { error } = await db.from("ratings").upsert(rows, { onConflict: "install_hash,record_key" });
     if (error) return json(500, { error: "could not store" });

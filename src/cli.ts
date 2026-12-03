@@ -52,7 +52,7 @@ function prompter() {
 }
 import { CONSENT_TEXT, CONSENT_VERSION, ATTESTATION, loadSharing, saveSharing, sharingActive, type RaterRole, type YearsBucket } from "./share/consent.ts";
 import { buildRecords } from "./share/records.ts";
-import { sendPending, requestDeletion, shareUrl } from "./share/client.ts";
+import { sendPending, requestDeletion, shareUrl, ensureConsentRecorded, recordWithdrawal } from "./share/client.ts";
 import type { Search } from "./types.ts";
 
 // Read .env if there is one. Keys stay on this machine.
@@ -144,11 +144,17 @@ async function main() {
       return;
     }
     case "share": {
-      const sharing = loadSharing();
+      let sharing = loadSharing();
       const sub = arg ?? "status";
+      // A withdrawal that couldn't reach Arra earlier goes first, before anything else.
+      if (sharing.pendingWithdrawal && shareUrl() && sub !== "on") {
+        if (await recordWithdrawal()) console.log("✦ Your earlier withdrawal is now on record with Arra.");
+        sharing = loadSharing();
+      }
       if (sub === "status") {
         console.log(sharingActive(sharing)
           ? `✦ Sharing is on (terms ${sharing.consentVersion}, since ${sharing.consentedAt?.slice(0, 10)}). ${Object.keys(sharing.sent).length} ratings sent so far.`
+            + (sharing.consentReceipt ? `\n  Arra's consent receipt: #${sharing.consentReceipt.id}, recorded ${sharing.consentReceipt.recorded_at.slice(0, 10)}.` : "\n  Your consent will be recorded with Arra before anything is sent.")
           : sharing.enabled ? "· Sharing was on under older terms. Run `starcatcher share on` to review the new ones. Nothing is sent until you do."
           : "· Sharing is off. Run `starcatcher share on` to read what it involves.");
         return;
@@ -167,14 +173,26 @@ async function main() {
           const y = (await rl.ask("Years in hiring? 1 (0-2), 2 (3-5), 3 (6-10), 4 (10+): ")).trim();
           sharing.enabled = true; sharing.consentVersion = CONSENT_VERSION; sharing.consentedAt = new Date().toISOString();
           sharing.rater = { role: roles[Number(r) - 1] ?? "other", years: years[Number(y) - 1] ?? "3-5" };
+          sharing.pendingWithdrawal = false;
           saveSharing(sharing);
           console.log("\n✦ Sharing is on. Only ratings you make from now on are included, and only after de-identification.");
+          if (shareUrl()) {
+            try { const s2 = await ensureConsentRecorded(loadSharing()); console.log(`  Arra has a record of your consent (receipt #${s2.consentReceipt?.id}). So do you, in .starcatcher/sharing.json.`); }
+            catch (e: any) { console.log(`  ! Couldn't reach Arra to record your consent yet (${e.message}). It's recorded before anything is sent.`); }
+          }
           console.log("  See exactly what would be sent any time: starcatcher share preview");
           if (!shareUrl()) console.log("  (Arra's collection endpoint isn't open yet. Ratings are prepared locally and sent once it is.)");
         } finally { rl.close(); }
         return;
       }
-      if (sub === "off") { sharing.enabled = false; saveSharing(sharing); console.log("· Sharing is off. Nothing more will be sent. To remove what was already sent: starcatcher share delete"); return; }
+      if (sub === "off") {
+        sharing.enabled = false; saveSharing(sharing);
+        console.log("· Sharing is off. Nothing more will be sent. To remove what was already sent: starcatcher share delete");
+        if (sharing.consentReceipt) {
+          console.log(await recordWithdrawal() ? "  Arra has a record that you withdrew." : "  Your withdrawal will be recorded with Arra as soon as it can be reached.");
+        }
+        return;
+      }
       if (sub === "preview") {
         const { records, skipped } = buildRecords(load(), sharing.consentedAt ? sharing : { ...sharing, consentedAt: "1970-01-01T00:00:00Z", consentVersion: CONSENT_VERSION, rater: sharing.rater ?? { role: "other", years: "3-5" } });
         console.log(JSON.stringify(records, null, 2));

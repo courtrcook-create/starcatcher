@@ -116,3 +116,11 @@ test("sharing unlocks 5 a day on default-size roles", () => {
   saveSharing({ enabled: true, installId: "11111111-2222-3333-4444-555555555555", consentVersion: CONSENT_VERSION, consentedAt: now(), rater: { role: "founder", years: "0-2" }, sent: {} });
   assert.equal((releaseSlate(search.id) as any).slate.items.length, 5);
 });
+
+test("the consent text users see matches the fingerprint Arra's server checks", async () => {
+  const { createHash } = await import("node:crypto");
+  const { consentRecordText, CONSENT_VERSION: v } = await import("../src/share/consent.ts");
+  const { CONSENT_TEXT_SHA256 } = await import("../server/supabase/functions/_shared/check.ts");
+  const actual = createHash("sha256").update(consentRecordText()).digest("hex");
+  assert.equal(actual, CONSENT_TEXT_SHA256[v], "consent wording changed: bump CONSENT_VERSION and add its fingerprint on the server");
+});

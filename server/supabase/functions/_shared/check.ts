@@ -3,6 +3,15 @@
 // anything that looks like it might name someone is stored as needs_review and kept out of releases.
 
 export const ACCEPTED_CONSENT_VERSIONS = new Set(["2026-12-03.v1"]);
+
+/**
+ * Fingerprint of the exact consent text (plus attestation) for each version, as shipped in
+ * src/share/consent.ts. A consent is only recorded if the text the person saw matches, word for
+ * word. Changing the text means a new version, a new fingerprint here, and asking people again.
+ */
+export const CONSENT_TEXT_SHA256: Record<string, string> = {
+  "2026-12-03.v1": "c907c4a4e82a9beb568f63974e62996602efdce84e7b6d5ba823990f41517e8d",
+};
 export const SCHEMA = "starcatcher.rating.v1";
 export const MAX_RECORDS_PER_REQUEST = 50;
 export const MAX_RECORDS_PER_INSTALL_PER_DAY = 300;
