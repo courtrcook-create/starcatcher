@@ -9,8 +9,8 @@ import { load } from "../store.ts";
 import { buildRecords } from "./records.ts";
 import { loadSharing, saveSharing, sharingActive, CONSENT_VERSION, consentRecordText, TOOL_VERSION, type SharingState } from "./consent.ts";
 
-/** Set at launch to Arra's deployed endpoint. Can be overridden for testing with STARCATCHER_SHARE_URL. */
-export const DEFAULT_SHARE_URL = "";
+/** Arra's live collection endpoint (a separate, locked-down Supabase project). Override for testing with STARCATCHER_SHARE_URL. */
+export const DEFAULT_SHARE_URL = "https://hjsqfpwomdivybjfgbpz.supabase.co/functions/v1";
 export const shareUrl = () => (process.env.STARCATCHER_SHARE_URL || DEFAULT_SHARE_URL).replace(/\/+$/, "");
 
 async function post(path: string, body: unknown): Promise<any> {

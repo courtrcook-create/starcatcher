@@ -28,7 +28,7 @@ revoke all on consent_events from anon, authenticated;
 create index if not exists consent_events_install_idx on consent_events(install_hash, recorded_at desc);
 
 -- Append-only, enforced by the database itself.
-create or replace function consent_events_append_only() returns trigger language plpgsql as $$
+create or replace function consent_events_append_only() returns trigger language plpgsql set search_path = public as $$
 begin
   raise exception 'consent_events is append-only';
 end;
@@ -39,7 +39,7 @@ create trigger consent_events_no_change before update or delete on consent_event
   for each row execute function consent_events_append_only();
 
 -- The install's current standing: its most recent consent event.
-create or replace view consent_status as
+create or replace view consent_status with (security_invoker = true) as
   select distinct on (install_hash) install_hash, event, consent_version, recorded_at
   from consent_events order by install_hash, recorded_at desc, id desc;
 
@@ -47,3 +47,4 @@ revoke all on consent_status from anon, authenticated;
 
 -- Each rating links back to the consent event it was sent under.
 alter table ratings add column if not exists consent_event_id bigint references consent_events(id);
+create index if not exists ratings_consent_idx on ratings(consent_event_id);

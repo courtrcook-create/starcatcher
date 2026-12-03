@@ -46,9 +46,10 @@ Deno.serve(async (req) => {
   }
 
   if (accepted.length) {
-    await db.from("installs").upsert({
-      install_hash, first_consent_version: body.consent_version, latest_consent_version: body.consent_version, last_seen: new Date().toISOString(),
-    }, { onConflict: "install_hash", ignoreDuplicates: false });
+    // Keep the first consent version an install ever used; only the latest one moves.
+    const { data: existing } = await db.from("installs").select("install_hash").eq("install_hash", install_hash).maybeSingle();
+    if (existing) await db.from("installs").update({ latest_consent_version: body.consent_version, last_seen: new Date().toISOString() }).eq("install_hash", install_hash);
+    else await db.from("installs").insert({ install_hash, first_consent_version: body.consent_version, latest_consent_version: body.consent_version });
     const rows = accepted.map((r) => ({
       install_hash, record_key: r.record_key, consent_version: r.consent_version, schema: r.schema, record: r,
       needs_review: !!r.needs_review, updated_at: new Date().toISOString(), consent_event_id: consent.id,

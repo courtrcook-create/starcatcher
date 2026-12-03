@@ -63,7 +63,7 @@ alter table releases enable row level security;
 revoke all on installs, ratings, deletion_log, releases from anon, authenticated;
 
 -- What may go into a release: consented, not excluded, and either never flagged or checked by a human.
-create or replace view releasable as
+create or replace view releasable with (security_invoker = true) as
   select r.* from ratings r
   where not r.excluded and (not r.needs_review or r.reviewed_at is not null);
 
