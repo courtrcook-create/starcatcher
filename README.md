@@ -115,6 +115,10 @@ Then once a day, release and top up the pool. A cron line is plenty:
 | `source <search>` | A sourcing round: search, evidence, save |
 | `release [search]` | Releases today's slate if one is due |
 | `status <search>` | Pool size, slates, yeses, lessons |
+| `import <search> <file.csv>` | Bring in people from Juicebox or any CSV export |
+| `connections` | Which data tools and Slack are switched on |
+| `remind` | Slack nudge for slates left unrated a day or more |
+| `slack-test` | Check your Slack webhook |
 | `brief <search>` | Prints the exact brief Starcatcher reads next |
 | `serve` | Starts the rating portal |
 
@@ -138,6 +142,44 @@ Then once a day, release and top up the pool. A cron line is plenty:
 }
 ```
 
+## Connect your own data tools
+
+Out of the box, Starcatcher searches the open web: GitHub, papers, patents, talks, company pages and personal sites. That's where a lot of the best people are found. If you already pay for a people-data tool, plug it in and Starcatcher searches it too, on your account and your credits.
+
+| Tool | How it connects | What it costs you |
+|---|---|---|
+| **RocketReach** | `ROCKETREACH_API_KEY` in `.env` | People search doesn't use lookup credits. No contact info is pulled. |
+| **Apollo** | `APOLLO_API_KEY` in `.env` (a master key) | Search is free. Filling in profile links uses credits, capped by `APOLLO_MATCH_LIMIT` (default 10 a search). |
+| **Juicebox** | Export a CSV, then `import` it | Whatever the export cost you in Juicebox. |
+| **Anything else with a CSV** | `import` | LinkedIn Recruiter projects, spreadsheets, your ATS. |
+
+```bash
+npm run starcatcher -- connections                       # what's switched on
+npm run starcatcher -- import 3f9a juicebox-export.csv   # bring in a Juicebox export
+npm run starcatcher -- source 3f9a                       # imported people get reviewed first
+```
+
+Why Juicebox comes in by CSV: Juicebox doesn't offer a public search API. Its MCP server reads your saved projects through your own login, for AI clients like Claude. The CSV export is the dependable way in, and it's what you already pay for. Column names are matched automatically, so most exports work as they are.
+
+However a person arrives, the rules don't change. A data tool can suggest someone. Starcatcher still has to find real evidence on the open web before it saves them, and it never names the tool in a write-up. Hiring managers only ever see "public profiles."
+
+Check your data tool's terms before you build anything for other people on top of it. Most allow you to use your own account for your own searches and limit sharing their data beyond that.
+
+## Get your slate in Slack
+
+Starcatcher can post each new slate to a Slack channel or DM, with a button that opens the portal to rate it.
+
+1. Create an [incoming webhook](https://api.slack.com/messaging/webhooks) and pick where slates should land.
+2. Add it to `.env` as `SLACK_WEBHOOK_URL`. If your portal lives somewhere other than localhost, set `STARCATCHER_PORTAL_URL` too, so the button points to it.
+3. `npm run starcatcher -- slack-test` to check it.
+
+From then on, every `release` posts the new three. `remind` nudges once a slate has sat unrated for a day. Rating stays in the portal on purpose: the one-line "why" is the most valuable thing a hiring manager gives, and it deserves more than a button.
+
+```bash
+0 8 * * *   cd /path/to/starcatcher && npm run starcatcher -- release
+0 15 * * *  cd /path/to/starcatcher && npm run starcatcher -- remind
+```
+
 ## Guardrails that live in code
 
 A rule the model can talk itself out of is a suggestion. These are enforced in [`src/guardrails.ts`](src/guardrails.ts) before anything is saved:
@@ -146,6 +188,7 @@ A rule the model can talk itself out of is a suggestion. These are enforced in [
 - **Location and never-source lists are hard rules.** Outside the allow-list or from an avoided company means rejected, however strong.
 - **Skills and evidence only.** Write-ups that mention age, gender, ethnicity, religion, disability or common proxies (like "young and hungry" or graduation-year cutoffs) are bounced back for a rewrite.
 - **No LinkedIn scraping.** Starcatcher works from search-result snippets and the open web: GitHub, papers, patents, talks, company pages, personal sites.
+- **Data tools stay behind the scenes.** A write-up that names Apollo, RocketReach, Juicebox or similar is bounced for a rewrite.
 - **Every claim carries a source.** Evidence links that weren't seen in a search are dropped.
 - **The fit score stays private.** The portal shows reasons, never grades.
 
@@ -164,13 +207,15 @@ src/
   agent.ts       the sourcing run (Claude + web search + two tools)
   prompt.md      Starcatcher's personality and rules
   guardrails.ts  everything checked before a profile is saved
+  providers/     RocketReach, Apollo and CSV import. One file per tool
+  slack.ts       the daily slate as a Slack message
   store.ts       one JSON file. Swap it for Postgres when you outgrow it
   server.ts      the portal API (localhost only, no auth: add your own)
   portal/        one HTML page, a starfield, and three cards
 test/            the gate and the guardrails, tested
 ```
 
-No framework, no database, no build step. About 1,000 lines you can read in an afternoon.
+No framework, no database, no build step. About 1,400 lines you can read in an afternoon.
 
 ```bash
 npm test          # the gate and guardrails
@@ -184,7 +229,9 @@ Pull requests welcome. Some directions that would be great:
 - **ATS connectors** (Ashby, Greenhouse, Lever) so slates live where recruiters already work
 - **A second front door for engineers**: GitHub scanning that reads what someone actually built
 - **Research reads** for research roles: score topic overlap and quality separately, from the papers themselves
-- **Slack or email delivery** of the daily slate
+- **More data tools**: one file in `src/providers/` each (People Data Labs, Hunter, Crustdata...)
+- **Rate from Slack** with interactive buttons, for teams running the portal on a public server
+- **Email delivery** of the daily slate
 - **Postgres / Supabase store** for teams
 
 ## The creator

@@ -13,7 +13,7 @@ import type { Db } from "./types.ts";
 export const dataDir = () => resolve(process.env.STARCATCHER_DATA || ".starcatcher");
 const file = () => join(dataDir(), "db.json");
 
-const empty = (): Db => ({ searches: [], candidates: [], slates: [], lessons: [] });
+const empty = (): Db => ({ searches: [], candidates: [], slates: [], lessons: [], leads: [] });
 
 export function load(): Db {
   if (!existsSync(file())) return empty();

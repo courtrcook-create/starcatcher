@@ -78,9 +78,27 @@ export interface Lesson {
   createdAt: string;
 }
 
+/**
+ * A person from a connected data tool or an imported export, not yet reviewed. Starcatcher reads
+ * these during a sourcing run, checks the evidence on the open web, and only then saves a profile.
+ */
+export interface Lead {
+  id: string;
+  searchId: string;
+  fullName: string;
+  title?: string;
+  company?: string;
+  location?: string;
+  profileUrl: string;
+  /** Internal only (e.g. "juicebox-import"). Never shown in a write-up or the portal. */
+  source: string;
+  createdAt: string;
+}
+
 export interface Db {
   searches: Search[];
   candidates: Candidate[];
   slates: Slate[];
   lessons: Lesson[];
+  leads: Lead[];
 }

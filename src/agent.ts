@@ -13,10 +13,26 @@ import { dirname, join } from "node:path";
 import { load, save, newId, now } from "./store.ts";
 import { calibrationBrief } from "./brief.ts";
 import { rejectReason, normUrl, cleanLinks, type ProfileInput } from "./guardrails.ts";
+import { connected, type PeopleQuery } from "./providers/index.ts";
 import type { Search } from "./types.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SYSTEM = readFileSync(join(here, "prompt.md"), "utf8");
+
+const PEOPLE_SEARCH: Anthropic.Messages.Tool = {
+  name: "people_search",
+  description: "Search the people-data tools this user has connected, by current title, company, location and keywords. Returns names, titles, companies and profile links (no contact info). Profile links returned here count as seen, so you can save them, but always find real evidence on the open web before you do.",
+  input_schema: {
+    type: "object",
+    properties: {
+      titles: { type: "array", items: { type: "string" }, description: "Current job titles, e.g. [\"Perception Engineer\", \"Computer Vision Engineer\"]" },
+      companies: { type: "array", items: { type: "string" } },
+      locations: { type: "array", items: { type: "string" } },
+      keywords: { type: "string" },
+      limit: { type: "integer", minimum: 1, maximum: 25 },
+    },
+  },
+};
 
 const TOOLS: Anthropic.Messages.ToolUnion[] = [
   { type: "web_search_20250305", name: "web_search", max_uses: 40 } as Anthropic.Messages.ToolUnion,
@@ -68,6 +84,20 @@ function collectUrls(block: any, seen: Set<string>) {
   for (const r of block.content) if (r?.url) seen.add(normUrl(r.url));
 }
 
+async function peopleSearch(q: PeopleQuery, seenUrls: Set<string>): Promise<string> {
+  const lines: string[] = [];
+  for (const p of connected()) {
+    try {
+      const hits = await p.search(q);
+      for (const h of hits) seenUrls.add(normUrl(h.profileUrl));
+      lines.push(...hits.map((h) => `- ${h.fullName} | ${[h.title, h.company].filter(Boolean).join(" at ")}${h.location ? ` | ${h.location}` : ""} | ${h.profileUrl}`));
+    } catch (e: any) {
+      lines.push(`(one connected tool failed: ${e.message})`);
+    }
+  }
+  return lines.length ? `${lines.length} results:\n${lines.join("\n")}\nVerify each on the open web before saving. Refer to these only as "public profiles".` : "No results. Try broader titles or fewer filters.";
+}
+
 function saveCandidates(search: Search, input: { candidates?: ProfileInput[] }, seenUrls: Set<string>): string {
   const db = load();
   const existingUrls = new Set(db.candidates.filter((c) => c.searchId === search.id).map((c) => normUrl(c.profileUrl)));
@@ -109,15 +139,25 @@ export async function source(search: Search, opts: { log?: (s: string) => void }
   const client = new Anthropic();
   const model = process.env.STARCATCHER_MODEL || "claude-sonnet-5-5";
   const seenUrls = new Set<string>();
+  const db0 = load();
 
-  const brief = calibrationBrief(load(), search);
+  // People imported from an export (e.g. Juicebox) count as seen: the user brought them.
+  const leads = db0.leads.filter((l) => l.searchId === search.id && !db0.candidates.some((c) => c.searchId === search.id && normUrl(c.profileUrl) === normUrl(l.profileUrl)));
+  for (const l of leads) seenUrls.add(normUrl(l.profileUrl));
+  const leadBlock = leads.length
+    ? `\n\n## Imported leads to review first (${leads.length})\nThe hiring team brought these people in from their own tools. Check each against the must-haves, find real evidence on the open web, and save only the ones who hold up.\n${leads.slice(0, 60).map((l) => `- ${l.fullName} | ${[l.title, l.company].filter(Boolean).join(" at ")}${l.location ? ` | ${l.location}` : ""} | ${l.profileUrl}`).join("\n")}`
+    : "";
+  const tools = connected().length ? [...TOOLS, PEOPLE_SEARCH] : TOOLS;
+  if (connected().length) log(`  ✦ connected data tools: ${connected().map((p) => p.label).join(", ")}\n`);
+
+  const brief = calibrationBrief(db0, search) + leadBlock;
   const messages: Anthropic.Messages.MessageParam[] = [{
     role: "user",
-    content: `${brief}\n\n---\n\nRun a sourcing round for this role. Slates are ${search.slateSize} profiles, so save at least ${search.slateSize * 2} strong, evidenced people.`,
+    content: `${brief}\n\n---\n\nRun a sourcing round for this role.${connected().length ? " You also have people_search for structured people data. Use it alongside web search, never instead of finding evidence." : ""} Slates are ${search.slateSize} profiles, so save at least ${search.slateSize * 2} strong, evidenced people.`,
   }];
 
   for (let turn = 0; turn < 40; turn++) {
-    const res = await client.messages.create({ model, max_tokens: 8000, system: SYSTEM, tools: TOOLS, messages });
+    const res = await client.messages.create({ model, max_tokens: 8000, system: SYSTEM, tools, messages });
     messages.push({ role: "assistant", content: res.content });
 
     const results: Anthropic.Messages.ToolResultBlockParam[] = [];
@@ -127,6 +167,7 @@ export async function source(search: Search, opts: { log?: (s: string) => void }
       if (block.type === "tool_use") {
         const out = block.name === "save_candidates" ? saveCandidates(search, block.input, seenUrls)
           : block.name === "save_lessons" ? saveLessons(search, block.input)
+          : block.name === "people_search" ? await peopleSearch(block.input, seenUrls)
           : `Unknown tool ${block.name}`;
         log(`  ✦ ${block.name}: ${out.split("\n")[0]}\n`);
         results.push({ type: "tool_result", tool_use_id: block.id, content: out });

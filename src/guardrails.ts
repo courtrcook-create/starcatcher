@@ -3,6 +3,7 @@
  * because a rule the model can talk itself out of is a suggestion.
  */
 import type { Calibration } from "./types.ts";
+import { VENDOR_NAMES } from "./providers/index.ts";
 
 /** Normalise a URL so the same page compares equal however it was written. */
 export function normUrl(u: string): string {
@@ -62,6 +63,9 @@ export function rejectReason(p: ProfileInput, ctx: { seenUrls: Set<string>; cali
   if (!p.summary?.trim()) return "needs a summary whose first sentence says why this person was picked";
   if (!Array.isArray(p.evidence) || !p.evidence.length) return "needs at least one specific, sourced piece of evidence";
   const text = [p.summary, p.concerns, ...p.evidence.map((e) => e.claim)].join(" ");
+  if (VENDOR_NAMES.test(text)) {
+    return "the write-up names a data tool. Hiring managers should only ever see \"public profiles\". Rewrite it without the tool's name";
+  }
   if (PROTECTED_PROXIES.test(text)) {
     return "the write-up mentions something about who this person is rather than what they've done (age, gender, background or a proxy for one). Judge on skills and evidence only, and rewrite it";
   }
