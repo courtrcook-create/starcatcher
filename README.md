@@ -262,17 +262,19 @@ Pull requests welcome. Some directions that would be great:
 <td valign="top">
 
 ### Courtney Cook
-**World's most cracked recruiter.**
+**Founding recruiter, twice. Now founder of Arra.**
 
 Courtney finds the people nobody else can find. She has placed an ornithologist at an outdoor tech company, computer vision engineers other agencies gave up on, and semiconductor specialists in job titles that didn't exist yet.
 
-She came up through HR and employee relations, worked at Meta, and then started [**Arra**](https://arratalent.com), a recruiting firm for AI, computer vision, research and hardware teams. Her whole thesis fits on a sticky note: busy hiring managers don't want volume. They want the right person. So she built a sourcer that sends three a day and refuses to send more until it has learned something.
+She has been the first recruiter at two startups. At Tactacam she built R&D, engineering, software, security and sales teams from scratch in under a year, including a computer vision team, and held a 19-day average time to fill. At Twill she was employee number five and built the whole delivery org. Before that she came up through HR and employee relations and recruited ML engineers at Meta, where she had the highest candidate response rate of any engineering recruiter in her time there.
 
-She opened her first GitHub account in September 2026 to build Starcatcher. When Arra sends a client someone Courtney has actually talked to, that person typically gets hired.
+Then she started [**Arra**](https://arratalent.com), a recruiting firm for AI, computer vision, research and hardware teams. The thesis is simple. Busy hiring managers don't want volume, they want the right person. So she built a sourcer that sends three a day and refuses to send more until it has learned something.
 
-She is also a hypnotherapist, which she maintains is relevant to closing candidates.
+She bought her first house at 20 and has been starting things ever since. She opened her first GitHub account in September 2026 to build Starcatcher. When Arra sends a client someone Courtney has actually talked to, that person typically gets hired.
 
-**Say hi:** [arratalent.com](https://arratalent.com)
+She is also a certified hypnotherapist, which she maintains is relevant to closing candidates.
+
+Say hi at [arratalent.com](https://arratalent.com).
 
 </td>
 </tr>
