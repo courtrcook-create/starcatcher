@@ -270,7 +270,9 @@ I've been a founding recruiter twice. At Tactacam I was the first recruiter and 
 
 I've been building things since I was 18, when I started a digital agency. I also built a car dealership and exited it, which is still my favorite plot twist. Now I run [**Arra**](https://arratalent.com), where I recruit for AI, computer vision, research and hardware teams. My take is pretty simple. Busy hiring managers don't want a pile of resumes, they want the right person. So I built a sourcer that sends three a day and won't send more until it learns something from what you thought of them. I use it for all my clients and set up a custom version for each one, with their own portal for every hiring manager. And if I've actually talked to someone before I send them over, they usually get hired.
 
-I made my first GitHub account in September 2026 to build this. Seriously. I build cool hardware stuff on the side too.
+I made my first GitHub account in September 2026 to build this. Seriously.
+
+Outside of recruiting I'm always tinkering. Most of my free time goes to hardware projects and building cool things just to see if I can.
 
 I'm also a certified hypnotherapist, which I swear helps with closing candidates.
 
