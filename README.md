@@ -266,11 +266,11 @@ Pull requests welcome. Some directions that would be great:
 
 Courtney finds the people nobody else can find. She has placed an ornithologist at an outdoor tech company, computer vision engineers other agencies gave up on, and semiconductor specialists in job titles that didn't exist yet.
 
-She has been the first recruiter at two startups. At Tactacam she built R&D, engineering, software, security and sales teams from scratch in under a year, including a computer vision team, and held a 19-day average time to fill. At Twill she was employee number five and built the whole delivery org. Before that she came up through HR and employee relations and recruited ML engineers at Meta, where she had the highest candidate response rate of any engineering recruiter in her time there.
+She was the first talent hire at Tactacam and helped scale it from 150 to more than 500 people in under three years. She personally closed 234 of those hires, built the R&D org from nothing with 40+ engineers in year one, and ran a 19-day average time to fill with 92% of offers accepted. At Twill she was employee number five and the first internal talent hire. She built the delivery org there and kept clients accepting about 90% of her slates against a team benchmark near 65%. Before that she sourced for Meta's machine learning, infrastructure and mobile engineering orgs and trained more than 30 sourcers in how she screens.
 
-Then she started [**Arra**](https://arratalent.com), a recruiting firm for AI, computer vision, research and hardware teams. The thesis is simple. Busy hiring managers don't want volume, they want the right person. So she built a sourcer that sends three a day and refuses to send more until it has learned something.
+She started her first company, a digital agency, at 18 and grew it to 17 clients. In 2026 she started [**Arra**](https://arratalent.com), a recruiting firm for AI, computer vision, research and hardware teams, and made 7 hires across clients in its first four months. The thesis is simple. Busy hiring managers don't want volume, they want the right person. So she built a sourcer that sends three a day and refuses to send more until it has learned something.
 
-She bought her first house at 20 and has been starting things ever since. She opened her first GitHub account in September 2026 to build Starcatcher. When Arra sends a client someone Courtney has actually talked to, that person typically gets hired.
+She opened her first GitHub account in September 2026 to build Starcatcher. When Arra sends a client someone Courtney has actually talked to, that person typically gets hired.
 
 She is also a certified hypnotherapist, which she maintains is relevant to closing candidates.
 
