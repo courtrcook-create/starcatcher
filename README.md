@@ -262,17 +262,17 @@ Pull requests welcome. Some directions that would be great:
 <td valign="top">
 
 ### Courtney Cook
-**Founding recruiter, twice. Now founder of Arra.**
+**Founding recruiter twice, now building Arra.**
 
-Courtney finds the people nobody else can find. She has placed an ornithologist at an outdoor tech company, computer vision engineers other agencies gave up on, and semiconductor specialists in job titles that didn't exist yet.
+Hi, I'm Courtney. I find the people nobody else can find. I've placed an ornithologist at an outdoor tech company, computer vision engineers other agencies gave up on, and semiconductor specialists in job titles that didn't exist yet.
 
-She was the first talent hire at Tactacam and helped scale it from 150 to more than 500 people in under three years. She personally closed 234 of those hires, built the R&D org from nothing with 40+ engineers in year one, and ran a 19-day average time to fill with 92% of offers accepted. At Twill she was employee number five and the first internal talent hire. She built the delivery org there and kept clients accepting about 90% of her slates against a team benchmark near 65%. Before that she sourced for Meta's machine learning, infrastructure and mobile engineering orgs and trained more than 30 sourcers in how she screens.
+I was the first recruiter at Tactacam and helped take it from 150 to 500+ people. I closed 234 hires there and built the R&D team from zero. After that I was employee number five at Twill, where I built out the delivery team. Before all of that I sourced engineers at Meta.
 
-She started her first company, a digital agency, at 18 and grew it to 17 clients. In 2026 she started [**Arra**](https://arratalent.com), a recruiting firm for AI, computer vision, research and hardware teams, and made 7 hires across clients in its first four months. The thesis is simple. Busy hiring managers don't want volume, they want the right person. So she built a sourcer that sends three a day and refuses to send more until it has learned something.
+I've been starting things since I was 18, when I started a digital agency. Now I run [**Arra**](https://arratalent.com), where I recruit for AI, computer vision, research and hardware teams. My take is pretty simple. Busy hiring managers don't want a pile of resumes, they want the right person. So I built a sourcer that sends three a day and won't send more until it learns something from what you thought of them. And if I've actually talked to someone before I send them over, they usually get hired.
 
-She opened her first GitHub account in September 2026 to build Starcatcher. When Arra sends a client someone Courtney has actually talked to, that person typically gets hired.
+I made my first GitHub account in September 2026 to build this. Seriously.
 
-She is also a certified hypnotherapist, which she maintains is relevant to closing candidates.
+I'm also a certified hypnotherapist, which I swear helps with closing candidates.
 
 Say hi at [arratalent.com](https://arratalent.com).
 
