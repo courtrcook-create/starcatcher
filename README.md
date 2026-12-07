@@ -268,7 +268,7 @@ Hi, I'm Courtney. I find the people nobody else can find. I've placed an ornitho
 
 I've been a founding recruiter twice. At Tactacam I was the first recruiter and helped take it from 150 to 500+ people, including building the R&D team from zero. After that I was employee number five at Twill, where I built out the delivery team. Before all of that I sourced engineers at Meta.
 
-I've been starting things since I was 18, when I started a digital agency. Now I run [**Arra**](https://arratalent.com), where I recruit for AI, computer vision, research and hardware teams. My take is pretty simple. Busy hiring managers don't want a pile of resumes, they want the right person. So I built a sourcer that sends three a day and won't send more until it learns something from what you thought of them. And if I've actually talked to someone before I send them over, they usually get hired.
+I've been starting things since I was 18, when I started a digital agency. I also built a car dealership and exited it, which is still my favorite plot twist. Now I run [**Arra**](https://arratalent.com), where I recruit for AI, computer vision, research and hardware teams. My take is pretty simple. Busy hiring managers don't want a pile of resumes, they want the right person. So I built a sourcer that sends three a day and won't send more until it learns something from what you thought of them. And if I've actually talked to someone before I send them over, they usually get hired.
 
 I made my first GitHub account in September 2026 to build this. Seriously. I build cool hardware stuff on the side too.
 
