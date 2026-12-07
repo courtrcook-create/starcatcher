@@ -262,15 +262,15 @@ Pull requests welcome. Some directions that would be great:
 <td valign="top">
 
 ### Courtney Cook
-**Founding recruiter twice, now building Arra.**
+**Tinkerer by heart, community builder by trade.**
 
 Hi, I'm Courtney. I find the people nobody else can find. I've placed an ornithologist at an outdoor tech company, computer vision engineers other agencies gave up on, and semiconductor specialists in job titles that didn't exist yet.
 
-I was the first recruiter at Tactacam and helped take it from 150 to 500+ people. I closed 234 hires there and built the R&D team from zero. After that I was employee number five at Twill, where I built out the delivery team. Before all of that I sourced engineers at Meta.
+I've been a founding recruiter twice. At Tactacam I was the first recruiter and helped take it from 150 to 500+ people, including building the R&D team from zero. After that I was employee number five at Twill, where I built out the delivery team. Before all of that I sourced engineers at Meta.
 
 I've been starting things since I was 18, when I started a digital agency. Now I run [**Arra**](https://arratalent.com), where I recruit for AI, computer vision, research and hardware teams. My take is pretty simple. Busy hiring managers don't want a pile of resumes, they want the right person. So I built a sourcer that sends three a day and won't send more until it learns something from what you thought of them. And if I've actually talked to someone before I send them over, they usually get hired.
 
-I made my first GitHub account in September 2026 to build this. Seriously.
+I made my first GitHub account in September 2026 to build this. Seriously. I build cool hardware stuff on the side too.
 
 I'm also a certified hypnotherapist, which I swear helps with closing candidates.
 
