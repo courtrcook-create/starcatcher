@@ -23,6 +23,12 @@ import { z } from "zod";
 // stdout belongs to the MCP protocol. Anything else that prints goes to stderr.
 console.log = console.error;
 try { process.loadEnvFile(); } catch { /* keys come from the MCP client's env block */ }
+// The Claude Desktop extension passes its settings through. A key left blank there can arrive empty or as an
+// unfilled placeholder, and either way it means "no key yet", which is fine for the demo.
+for (const k of ["ANTHROPIC_API_KEY"]) {
+  const v = process.env[k]?.trim();
+  if (!v || v.startsWith("${")) delete process.env[k];
+}
 // An MCP client starts us from a folder we don't control, so keep data in one predictable place.
 process.env.STARCATCHER_DATA ||= join(homedir(), ".starcatcher");
 

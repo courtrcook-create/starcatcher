@@ -1,0 +1,41 @@
+# When a release is published on GitHub, this builds the Claude Desktop extension and attaches it
+# to the release, so the "Download Starcatcher" link always serves the newest version.
+# If an NPM_TOKEN secret is set, it also publishes the npm package so `npx -y starcatcher mcp` works.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm test
+      - name: Match the version to the release tag
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+      - name: Build the Claude Desktop extension
+        run: npm run pack:extension
+      - name: Attach it to the release
+        run: gh release upload "$GITHUB_REF_NAME" starcatcher.mcpb --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "No NPM_TOKEN secret yet, so skipping npm. The extension is attached either way."
+          else
+            npm publish --access public --provenance
+          fi

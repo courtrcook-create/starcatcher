@@ -6,3 +6,7 @@ node_modules/
 .starcatcher/
 *.log
 .DS_Store
+dist/
+build/
+*.mcpb
+*.tgz
