@@ -1,6 +1,6 @@
 {
   "name": "starcatcher",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The AI sourcer that gets smarter every time you say no.",
   "type": "module",
   "license": "MIT",
@@ -34,12 +34,12 @@
     "prepack": "node scripts/build.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
-    "esbuild": "^0.28.2",
-    "typescript": "^5.7.0",
     "@anthropic-ai/sdk": "^0.60.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.28.2",
     "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
     "zod": "^4.6.7"
   },
   "files": [

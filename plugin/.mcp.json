@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "starcatcher": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "starcatcher@0.2.1",
+        "mcp"
+      ],
+      "env": {
+        "ANTHROPIC_API_KEY": "${user_config.anthropic_api_key}"
+      }
+    }
+  }
+}

@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -40,4 +42,16 @@ jobs:
             echo "starcatcher@$VERSION is already on npm. Nothing to publish."
           else
             npm publish --access public
+          fi
+      - name: Point the Claude plugin at this version
+        run: |
+          node scripts/sync-plugin.mjs
+          if git diff --quiet plugin/; then
+            echo "The plugin already runs this version."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add plugin/
+            git commit -m "Point the Claude plugin at starcatcher@${GITHUB_REF_NAME#v}"
+            git push origin HEAD:main
           fi
