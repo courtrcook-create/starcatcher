@@ -1,6 +1,6 @@
 {
   "name": "starcatcher",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The AI sourcer that gets smarter every time you say no.",
   "type": "module",
   "license": "MIT",
@@ -20,8 +20,7 @@
     "node": ">=20"
   },
   "bin": {
-    "starcatcher": "./src/cli.ts",
-    "starcatcher-mcp": "./src/mcp.ts"
+    "starcatcher": "./dist/starcatcher.js"
   },
   "scripts": {
     "demo": "tsx src/cli.ts demo",
@@ -29,24 +28,36 @@
     "starcatcher": "tsx src/cli.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
-    "mcp": "tsx src/mcp.ts"
-  },
-  "dependencies": {
-    "@anthropic-ai/sdk": "^0.60.0",
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "zod": "^4.6.7",
-    "tsx": "^4.19.0"
+    "mcp": "tsx src/mcp.ts",
+    "build": "node scripts/build.mjs",
+    "pack:extension": "node scripts/pack-extension.mjs",
+    "prepack": "node scripts/build.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "typescript": "^5.7.0"
+    "esbuild": "^0.28.2",
+    "typescript": "^5.7.0",
+    "@anthropic-ai/sdk": "^0.60.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "tsx": "^4.19.0",
+    "zod": "^4.6.7"
   },
   "files": [
+    "dist",
     "src",
     "examples",
     "assets/poses",
     "DATA.md",
     "README.md",
+    "GETTING_STARTED.md",
     "LICENSE"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/courtrcook-create/starcatcher.git"
+  },
+  "bugs": {
+    "url": "https://github.com/courtrcook-create/starcatcher/issues"
+  },
+  "mcpName": "io.github.courtrcook-create/starcatcher"
 }

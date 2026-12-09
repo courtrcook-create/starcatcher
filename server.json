@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.courtrcook-create/starcatcher",
+  "title": "Starcatcher",
+  "description": "AI recruiting sourcer. Three calibrated profiles a day that get sharper with every yes, maybe or no.",
+  "repository": { "url": "https://github.com/courtrcook-create/starcatcher", "source": "github" },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "starcatcher",
+      "version": "0.2.0",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "mcp" }],
+      "environmentVariables": [
+        { "name": "ANTHROPIC_API_KEY", "description": "Needed to source real roles. Not needed for the demo.", "isRequired": false, "isSecret": true }
+      ]
+    }
+  ]
+}

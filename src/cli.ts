@@ -19,6 +19,7 @@
  *                        \`preview\` shows exactly what would be sent. See DATA.md.
  *   brief <search>       Print the exact brief Starcatcher will read next.
  *   serve                Start the portal at http://localhost:4747
+ *   mcp                  Run as an MCP server, so you can use Starcatcher inside Claude.
  *
  * <search> can be the full id or its first few characters.
  */
@@ -285,8 +286,12 @@ async function main() {
       return;
     }
     case "serve": serve(); return;
-    default:
-      console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("*/")[0].replace(/^#!.*\n\/\*\*\n?/, "").replace(/^ \* ?/gm, ""));
+    case "mcp": await import("./mcp.ts"); return;
+    default: {
+      // Works from the source and from the bundled build, which ships src/cli.ts alongside it.
+      const self = fileURLToPath(import.meta.url).endsWith(".ts") ? fileURLToPath(import.meta.url) : join(here, "../src/cli.ts");
+      console.log(readFileSync(self, "utf8").split("*/")[0].replace(/^#!.*\n\/\*\*\n?/, "").replace(/^ \* ?/gm, ""));
+    }
   }
 }
 

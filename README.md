@@ -22,7 +22,9 @@ This is the engine behind [Arra](https://arratalent.com), a recruiting firm supe
 
 ## Try it in one minute
 
-No API key needed for the demo. Everyone in it is made up.
+**Not a developer?** [Download Starcatcher for Claude](https://github.com/courtrcook-create/starcatcher/releases/latest/download/starcatcher.mcpb) and follow the [Get started guide](GETTING_STARTED.md). No terminal needed.
+
+Developers, the demo runs locally with no API key. Everyone in it is made up.
 
 ```bash
 git clone https://github.com/courtrcook-create/starcatcher.git
@@ -123,6 +125,7 @@ Then once a day, release and top up the pool. A cron line is plenty:
 | `slack-test` | Check your Slack webhook |
 | `share <on, off, status, preview, send, delete>` | Opt-in rating sharing. See [DATA.md](DATA.md) |
 | `brief <search>` | Prints the exact brief Starcatcher reads next |
+| `mcp` | Runs Starcatcher as an MCP server for Claude and other MCP apps |
 | `serve` | Starts the rating portal |
 
 ### The role file
@@ -147,36 +150,21 @@ Then once a day, release and top up the pool. A cron line is plenty:
 
 ## Use it inside Claude
 
-Starcatcher also runs as an MCP server, so you can source, review and rate without leaving Claude (or Cursor, or any app that speaks MCP).
+Starcatcher runs right inside the Claude desktop app, with no terminal and no code. Source, review and rate just by talking.
 
 > "Load the Starcatcher demo."
 > "Start a search for a founding CV engineer in SF. Must have shipped on edge hardware."
 > "Yes to Mara, she's actually been out in the field. No to the other two, too academic."
 
-Clone it once:
+**[Download Starcatcher for Claude](https://github.com/courtrcook-create/starcatcher/releases/latest/download/starcatcher.mcpb)**, double-click it, and click Install. The demo works without an API key.
+
+**[Read the Get started guide →](GETTING_STARTED.md)** for the full walkthrough and the things you can say.
+
+For Claude Code, Cursor or any other MCP app:
 
 ```bash
-git clone https://github.com/courtrcook-create/starcatcher.git
-cd starcatcher && npm install
+claude mcp add starcatcher -e ANTHROPIC_API_KEY=sk-ant-... -- npx -y starcatcher mcp
 ```
-
-Then add this to Claude Desktop under **Settings → Developer → Edit Config**, swapping in the path to your clone:
-
-```json
-{
-  "mcpServers": {
-    "starcatcher": {
-      "command": "npx",
-      "args": ["-y", "tsx", "/path/to/starcatcher/src/mcp.ts"],
-      "env": { "ANTHROPIC_API_KEY": "sk-ant-..." }
-    }
-  }
-}
-```
-
-Restart Claude and ask it to load the Starcatcher demo. The demo works without the API key. Sourcing a real role needs one.
-
-For Claude Code it's one line: `claude mcp add starcatcher -e ANTHROPIC_API_KEY=sk-ant-... -- npx -y tsx /path/to/starcatcher/src/mcp.ts`
 
 The rules don't change inside Claude. Three a day, nothing new until the slate is rated, no fit scores shown. Your data stays on your machine in `~/.starcatcher`. Sharing ratings with Arra can only be turned on by a person, from the command line.
 

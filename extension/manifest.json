@@ -1,0 +1,111 @@
+{
+  "manifest_version": "0.2",
+  "name": "starcatcher",
+  "display_name": "Starcatcher",
+  "version": "0.2.0",
+  "description": "The AI sourcer that gets smarter every time you say no. Three calibrated profiles a day, right inside Claude.",
+  "long_description": "Starcatcher finds three people a day for a role. You rate them yes, maybe or no, ideally with one line on why, and nothing new arrives until those three are rated. Then it reads every word you said and comes back tomorrow sharper.\n\nTry it first with no setup: ask Claude to \"load the Starcatcher demo\". Everyone in the demo is made up.\n\nTo source real roles, add your Anthropic API key in this extension's settings. Your searches, candidates and ratings stay on your computer in ~/.starcatcher.\n\nBuilt by Courtney Cook at Arra (arratalent.com).",
+  "author": {
+    "name": "Courtney Cook",
+    "url": "https://arratalent.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/courtrcook-create/starcatcher"
+  },
+  "homepage": "https://github.com/courtrcook-create/starcatcher",
+  "documentation": "https://github.com/courtrcook-create/starcatcher/blob/main/GETTING_STARTED.md",
+  "support": "https://github.com/courtrcook-create/starcatcher/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/starcatcher.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/dist/starcatcher.js",
+        "mcp"
+      ],
+      "env": {
+        "ANTHROPIC_API_KEY": "${user_config.anthropic_api_key}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "starcatcher_load_demo",
+      "description": "Load a made-up founding computer vision role with made-up profiles and release slate 1. No API key needed. Use this when someone wants to try Starcatcher."
+    },
+    {
+      "name": "starcatcher_create_search",
+      "description": "Create a new search for a role. Ask the user for the must-haves and any location limits before calling. Intake notes are best in the hiring manager's own words."
+    },
+    {
+      "name": "starcatcher_list_searches",
+      "description": "List every search and where each stands."
+    },
+    {
+      "name": "starcatcher_source",
+      "description": "Starcatcher searches the open web for evidenced profiles for a search. Takes a few minutes and runs in the background, so check back with starcatcher_status. Needs ANTHROPIC_API_KEY."
+    },
+    {
+      "name": "starcatcher_status",
+      "description": "Where a search stands: pool size, current slate, yeses, lessons learned, and whether a sourcing round is running."
+    },
+    {
+      "name": "starcatcher_release_slate",
+      "description": "Release today's slate if one is due. It won't release while the current slate has unrated profiles, or twice in one day."
+    },
+    {
+      "name": "starcatcher_get_slate",
+      "description": "Show the current slate for a search: each profile's reason for being picked, evidence with links, concerns, and any rating so far."
+    },
+    {
+      "name": "starcatcher_rate",
+      "description": "Rate one profile on the current slate yes, maybe or no, with the reason in the user's own words. Pass rating null to take a rating back."
+    },
+    {
+      "name": "starcatcher_set_outcome",
+      "description": "Record what happened with someone who got a yes. Outcomes count for more than any rating. One of: ${OUTCOMES.join("
+    },
+    {
+      "name": "starcatcher_brief",
+      "description": "Show the exact brief Starcatcher will read before its next sourcing round, including the hiring manager's quoted feedback and saved lessons."
+    },
+    {
+      "name": "starcatcher_import_csv",
+      "description": "Bring in people from an export (Juicebox, LinkedIn Recruiter, a spreadsheet) by file path. Starcatcher checks them on the open web first on its next sourcing round."
+    },
+    {
+      "name": "starcatcher_open_portal",
+      "description": "Start the Starcatcher portal at http://localhost:4747 for a hiring manager who would rather rate on cards than in chat."
+    }
+  ],
+  "keywords": [
+    "recruiting",
+    "sourcing",
+    "hiring",
+    "talent",
+    "ai-agent"
+  ],
+  "license": "MIT",
+  "user_config": {
+    "anthropic_api_key": {
+      "type": "string",
+      "title": "Anthropic API key",
+      "description": "Needed to source real roles (get one at console.anthropic.com). Leave it blank to try the demo.",
+      "sensitive": true,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}
