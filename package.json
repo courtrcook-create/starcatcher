@@ -20,7 +20,7 @@
     "node": ">=20"
   },
   "bin": {
-    "starcatcher": "./dist/starcatcher.js"
+    "starcatcher": "dist/starcatcher.js"
   },
   "scripts": {
     "demo": "tsx src/cli.ts demo",
