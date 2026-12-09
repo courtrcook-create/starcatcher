@@ -1,0 +1,44 @@
+{
+  "name": "starcatcher",
+  "displayName": "Starcatcher",
+  "version": "0.2.1",
+  "description": "An AI sourcer for recruiters and hiring managers. Three evidenced candidate profiles a day for a role, and it gets sharper every time you rate them yes, maybe or no.",
+  "author": {
+    "name": "Courtney Cook",
+    "email": "courtrcook@gmail.com",
+    "url": "https://arratalent.com"
+  },
+  "homepage": "https://github.com/courtrcook-create/starcatcher",
+  "repository": "https://github.com/courtrcook-create/starcatcher",
+  "license": "MIT",
+  "keywords": [
+    "recruiting",
+    "sourcing",
+    "hiring",
+    "talent",
+    "candidates"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://github.com/courtrcook-create/starcatcher/blob/main/GETTING_STARTED.md",
+  "supportUrl": "https://github.com/courtrcook-create/starcatcher/issues",
+  "privacyPolicyUrl": "https://github.com/courtrcook-create/starcatcher/blob/main/PRIVACY.md",
+  "userConfig": {
+    "anthropic_api_key": {
+      "type": "string",
+      "title": "Anthropic API key",
+      "description": "Needed only to source real roles (get one at console.anthropic.com). Leave it blank to try the demo.",
+      "sensitive": true,
+      "default": ""
+    }
+  },
+  "network": {
+    "hosts": [
+      "api.anthropic.com",
+      "registry.npmjs.org",
+      "hjsqfpwomdivybjfgbpz.supabase.co",
+      "hooks.slack.com",
+      "api.rocketreach.co",
+      "api.apollo.io"
+    ]
+  }
+}
