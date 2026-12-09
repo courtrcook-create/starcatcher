@@ -6,22 +6,47 @@
   "license": "MIT",
   "author": "Courtney Cook <https://arratalent.com>",
   "homepage": "https://arratalent.com",
-  "keywords": ["recruiting", "sourcing", "ai-agent", "claude", "calibration", "talent"],
-  "engines": { "node": ">=20" },
-  "bin": { "starcatcher": "./src/cli.ts" },
+  "keywords": [
+    "recruiting",
+    "sourcing",
+    "ai-agent",
+    "claude",
+    "calibration",
+    "talent",
+    "mcp",
+    "mcp-server"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "starcatcher": "./src/cli.ts",
+    "starcatcher-mcp": "./src/mcp.ts"
+  },
   "scripts": {
     "demo": "tsx src/cli.ts demo",
     "serve": "tsx src/cli.ts serve",
     "starcatcher": "tsx src/cli.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts"
+    "test": "tsx --test test/*.test.ts",
+    "mcp": "tsx src/mcp.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.60.0"
+    "@anthropic-ai/sdk": "^0.60.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7",
+    "tsx": "^4.19.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "tsx": "^4.19.0",
     "typescript": "^5.7.0"
-  }
+  },
+  "files": [
+    "src",
+    "examples",
+    "assets/poses",
+    "DATA.md",
+    "README.md",
+    "LICENSE"
+  ]
 }

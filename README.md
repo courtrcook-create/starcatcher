@@ -145,6 +145,41 @@ Then once a day, release and top up the pool. A cron line is plenty:
 }
 ```
 
+## Use it inside Claude
+
+Starcatcher also runs as an MCP server, so you can source, review and rate without leaving Claude (or Cursor, or any app that speaks MCP).
+
+> "Load the Starcatcher demo."
+> "Start a search for a founding CV engineer in SF. Must have shipped on edge hardware."
+> "Yes to Mara, she's actually been out in the field. No to the other two, too academic."
+
+Clone it once:
+
+```bash
+git clone https://github.com/courtrcook-create/starcatcher.git
+cd starcatcher && npm install
+```
+
+Then add this to Claude Desktop under **Settings → Developer → Edit Config**, swapping in the path to your clone:
+
+```json
+{
+  "mcpServers": {
+    "starcatcher": {
+      "command": "npx",
+      "args": ["-y", "tsx", "/path/to/starcatcher/src/mcp.ts"],
+      "env": { "ANTHROPIC_API_KEY": "sk-ant-..." }
+    }
+  }
+}
+```
+
+Restart Claude and ask it to load the Starcatcher demo. The demo works without the API key. Sourcing a real role needs one.
+
+For Claude Code it's one line: `claude mcp add starcatcher -e ANTHROPIC_API_KEY=sk-ant-... -- npx -y tsx /path/to/starcatcher/src/mcp.ts`
+
+The rules don't change inside Claude. Three a day, nothing new until the slate is rated, no fit scores shown. Your data stays on your machine in `~/.starcatcher`. Sharing ratings with Arra can only be turned on by a person, from the command line.
+
 ## Connect your own data tools
 
 Out of the box, Starcatcher searches the open web: GitHub, papers, patents, talks, company pages and personal sites. That's where a lot of the best people are found. If you already pay for a people-data tool, plug it in and Starcatcher searches it too, on your account and your credits.
