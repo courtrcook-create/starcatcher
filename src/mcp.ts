@@ -42,6 +42,7 @@ const { shareUrl, sendPending } = await import("./share/client.ts");
 const { OUTCOMES } = await import("./types.ts");
 type Search = import("./types.ts").Search;
 
+declare const __STARCATCHER_VERSION__: string | undefined;   // set by scripts/build.mjs
 const here = dirname(fileURLToPath(import.meta.url));
 const DEMO_COMPANY = "Northlight Robotics";
 const sourcing = new Map<string, { startedAt: string; done?: string; error?: string }>();
@@ -89,7 +90,7 @@ function releaseText(search: Search, r: ReturnType<typeof releaseSlate>): string
 }
 
 const server = new McpServer(
-  { name: "starcatcher", version: "0.1.0" },
+  { name: "starcatcher", version: typeof __STARCATCHER_VERSION__ === "string" ? __STARCATCHER_VERSION__ : "dev" },
   {
     instructions: [
       "Starcatcher is an AI sourcer that sends three calibrated profiles a day for a role and learns from the hiring manager's yes / maybe / no ratings.",

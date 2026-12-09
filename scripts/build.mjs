@@ -1,6 +1,7 @@
 // Bundles Starcatcher into dist/starcatcher.js: one file that runs on plain Node 20+, no TypeScript tooling needed.
 // Used by the npm package and the Claude Desktop extension.
 import { build } from "esbuild";
+const { version } = JSON.parse((await import("node:fs")).readFileSync("package.json", "utf8"));
 import { copyFileSync, mkdirSync, chmodSync, readFileSync, writeFileSync } from "node:fs";
 
 mkdirSync("dist", { recursive: true });
@@ -12,6 +13,7 @@ await build({
   target: "node20",
   format: "esm",
   banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
+  define: { __STARCATCHER_VERSION__: JSON.stringify(version) },
   logLevel: "warning",
 });
 // esbuild keeps the source's tsx shebang. The bundle is plain JavaScript, so point it at node.
